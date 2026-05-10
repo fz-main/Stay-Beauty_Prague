@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Stay Beauty Prague</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c9a96e;
+  --gold-light: #e8d5a3;
+  --gold-dark: #8b6914;
+  --black: #050505;
+  --dark: #0d0d0d;
+  --dark2: #141414;
+  --dark3: #1c1c1c;
+  --white: #f5f0e8;
+  --white2: #ede7d9;
+  --text: #c8bfb0;
+  --text2: #8a8070;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  background:var(--black);
+  color:var(--text);
+  font-family:'Josefin Sans',sans-serif;
+  font-weight:300;
+  letter-spacing:.05em;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CUSTOM CURSOR */
+.cursor{
+  width:8px;height:8px;
+  background:var(--gold);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;z-index:99999;
+  transform:translate(-50%,-50%);
+  transition:width .2s,height .2s,background .2s;
+}
+.cursor-ring{
+  width:32px;height:32px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;z-index:99998;
+  transform:translate(-50%,-50%);
+  transition:all .12s ease;
+  opacity:.6;
+}
+body:has(a:hover) .cursor{width:14px;height:14px;background:var(--gold-light)}
+body:has(a:hover) .cursor-ring{width:44px;height:44px;opacity:.9}
+
+/* LOADER / 3D INTRO */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--black);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+  perspective:800px;
+}
+.loader-scene{
+  transform-style:preserve-3d;
+  animation:loaderSpin 1.4s ease forwards;
+}
+@keyframes loaderSpin{
+  0%{transform:rotateY(-90deg) rotateX(20deg) scale(.4);opacity:0}
+  60%{transform:rotateY(8deg) rotateX(-4deg) scale(1.05);opacity:1}
+  100%{transform:rotateY(0deg) rotateX(0deg) scale(1);opacity:1}
+}
+.loader-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.5rem,8vw,5.5rem);
+  font-weight:300;
+  color:var(--gold);
+  letter-spacing:.25em;
+  line-height:1;
+  text-align:center;
+}
+.loader-sub{
+  font-family:'Josefin Sans',sans-serif;
+  font-size:clamp(.55rem,.9vw,.75rem);
+  letter-spacing:.5em;
+  color:var(--gold-light);
+  opacity:.7;
+  margin-top:.8rem;
+  text-align:center;
+  text-transform:uppercase;
+}
+.loader-bar{
+  width:160px;height:1px;
+  background:var(--dark3);
+  margin-top:2.5rem;
+  overflow:hidden;
+  position:relative;
+}
+.loader-bar::after{
+  content:'';
+  position:absolute;inset:0;left:-100%;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  animation:barSlide 1.6s ease .4s forwards;
+}
+@keyframes barSlide{
+  0%{left:-100%}100%{left:100%}
+}
+#loader.fade-out{
+  animation:fadeOut .8s ease .3s forwards;
+}
+@keyframes fadeOut{
+  0%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.04);pointer-events:none}
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.5rem 4vw;
+  transition:background .4s,padding .4s,backdrop-filter .4s;
+}
+nav.scrolled{
+  background:rgba(5,5,5,.92);
+  backdrop-filter:blur(18px);
+  padding:1rem 4vw;
+  border-bottom:1px solid rgba(201,169,110,.12);
+}
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;
+  font-weight:300;
+  color:var(--gold);
+  letter-spacing:.2em;
+  text-decoration:none;
+}
+.nav-links{
+  display:flex;gap:2.5rem;list-style:none;
+  align-items:center;
+}
+.nav-links a{
+  color:var(--text);
+  text-decoration:none;
+  font-size:.68rem;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  position:relative;
+  transition:color .3s;
+}
+.nav-links a::after{
+  content:'';
+  position:absolute;bottom:-4px;left:0;right:100%;
+  height:1px;background:var(--gold);
+  transition:right .35s ease;
+}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{right:0}
+
+/* LANG SWITCHER */
+.lang-switcher{
+  display:flex;gap:.5rem;align-items:center;
+}
+.lang-btn{
+  background:none;border:none;
+  color:var(--text2);
+  font-family:'Josefin Sans',sans-serif;
+  font-size:.65rem;letter-spacing:.15em;
+  cursor:none;padding:.3rem .5rem;
+  transition:color .25s;
+  text-transform:uppercase;
+}
+.lang-btn:hover,.lang-btn.active{color:var(--gold)}
+.lang-btn.active{border-bottom:1px solid var(--gold)}
+
+/* HAMBURGER */
+.hamburger{
+  display:none;flex-direction:column;gap:5px;
+  cursor:none;background:none;border:none;padding:4px;
+}
+.hamburger span{
+  width:24px;height:1px;background:var(--gold);
+  transition:all .3s;display:block;
+}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+
+/* MOBILE NAV */
+.mobile-nav{
+  display:none;
+  position:fixed;inset:0;z-index:990;
+  background:rgba(5,5,5,.98);
+  backdrop-filter:blur(20px);
+  flex-direction:column;align-items:center;justify-content:center;
+  gap:2.5rem;
+}
+.mobile-nav.open{display:flex}
+.mobile-nav a{
+  color:var(--gold-light);
+  text-decoration:none;
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.2rem;
+  font-weight:300;
+  letter-spacing:.2em;
+  transition:color .25s,letter-spacing .3s;
+}
+.mobile-nav a:hover{color:var(--gold);letter-spacing:.35em}
+.mobile-lang{display:flex;gap:1rem;margin-top:2rem}
+
+/* HERO */
+#hero{
+  height:100vh;min-height:600px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  background:var(--black);
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 80% 30%, rgba(201,169,110,.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,169,110,.05) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(201,169,110,.04) 0%, transparent 70%);
+  animation:heroBgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes heroBgPulse{
+  0%{opacity:.7}100%{opacity:1}
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(201,169,110,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(201,169,110,.04) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);
+}
+.hero-particles{position:absolute;inset:0;overflow:hidden}
+.particle{
+  position:absolute;
+  width:2px;height:2px;
+  background:var(--gold);
+  border-radius:50%;
+  animation:particleDrift linear infinite;
+  opacity:0;
+}
+@keyframes particleDrift{
+  0%{transform:translateY(100vh) translateX(0);opacity:0}
+  10%{opacity:.6}
+  90%{opacity:.3}
+  100%{transform:translateY(-10vh) translateX(var(--dx));opacity:0}
+}
+.hero-content{
+  position:relative;z-index:2;
+  text-align:center;
+  padding:0 2rem;
+  animation:heroReveal 1.2s ease .2s both;
+}
+@keyframes heroReveal{
+  0%{opacity:0;transform:translateY(40px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+.hero-eyebrow{
+  font-size:.65rem;letter-spacing:.6em;
+  color:var(--gold);opacity:.8;
+  margin-bottom:2rem;
+  text-transform:uppercase;
+}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3rem,9vw,8rem);
+  font-weight:300;
+  line-height:.95;
+  color:var(--white);
+  margin-bottom:2.5rem;
+}
+.hero-title em{
+  font-style:italic;
+  background:linear-gradient(135deg,var(--gold),var(--gold-light),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-subtitle{
+  font-size:clamp(.7rem,.9vw,.85rem);
+  letter-spacing:.35em;
+  color:var(--text2);
+  margin-bottom:3.5rem;
+  text-transform:uppercase;
+}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:.8rem;
+  color:var(--gold);
+  border:1px solid rgba(201,169,110,.4);
+  padding:.9rem 2.5rem;
+  font-size:.7rem;letter-spacing:.35em;
+  text-transform:uppercase;
+  text-decoration:none;
+  transition:background .35s,border-color .35s,gap .35s;
+  position:relative;overflow:hidden;
+}
+.hero-cta::before{
+  content:'';
+  position:absolute;inset:0;
+  background:var(--gold);
+  transform:translateX(-101%);
+  transition:transform .4s cubic-bezier(.77,0,.175,1);
+  z-index:-1;
+}
+.hero-cta:hover{color:var(--black);border-color:var(--gold);gap:1.4rem}
+.hero-cta:hover::before{transform:translateX(0)}
+.hero-scroll{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  animation:scrollBounce 2s ease infinite;
+}
+@keyframes scrollBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+.hero-scroll span{font-size:.55rem;letter-spacing:.4em;color:var(--text2);text-transform:uppercase}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--gold),transparent)}
+
+/* SECTION BASE */
+section{
+  padding:clamp(5rem,10vw,9rem) clamp(1.5rem,6vw,8rem);
+  position:relative;overflow:hidden;
+}
+.section-label{
+  font-size:.6rem;letter-spacing:.55em;
+  color:var(--gold);opacity:.7;
+  text-transform:uppercase;
+  margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.section-label::before{
+  content:'';flex:0 0 40px;height:1px;background:var(--gold);opacity:.5;
+}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.5rem,5vw,4.5rem);
+  font-weight:300;
+  line-height:1.05;
+  color:var(--white);
+  margin-bottom:1.5rem;
+}
+.section-title em{font-style:italic;color:var(--gold)}
+.section-body{
+  font-size:.85rem;line-height:1.9;
+  color:var(--text2);
+  max-width:52ch;
+}
+
+/* ABOUT / PARALLAX */
+#about{background:var(--dark)}
+.about-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5rem;
+  align-items:center;
+}
+.about-visual{
+  position:relative;
+  height:460px;
+}
+.about-box{
+  position:absolute;
+  border:1px solid rgba(201,169,110,.2);
+}
+.about-box-1{
+  inset:0 20% 20% 0;
+  background:linear-gradient(135deg,var(--dark2),var(--dark3));
+  overflow:hidden;
+}
+.about-box-1::after{
+  content:'✦';
+  position:absolute;
+  font-size:12rem;
+  color:rgba(201,169,110,.04);
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+}
+.about-box-2{
+  bottom:0;right:0;
+  width:55%;height:55%;
+  background:linear-gradient(135deg,rgba(201,169,110,.08),rgba(201,169,110,.02));
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:.5rem;
+}
+.about-stat{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3.5rem;font-weight:300;
+  color:var(--gold);line-height:1;
+}
+.about-stat-label{
+  font-size:.6rem;letter-spacing:.35em;color:var(--text2);text-transform:uppercase;
+}
+.about-gold-line{
+  width:80px;height:1px;background:var(--gold);
+  margin:2rem 0;opacity:.4;
+}
+
+/* WHY US — ADVANTAGES */
+#why{background:var(--black)}
+.why-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:2px;
+  margin-top:4rem;
+}
+.why-card{
+  padding:3rem 2.5rem;
+  background:var(--dark2);
+  position:relative;overflow:hidden;
+  transition:background .35s;
+  cursor:none;
+}
+.why-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:scaleX(0);
+  transition:transform .5s ease;
+}
+.why-card::after{
+  content:'';
+  position:absolute;inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(201,169,110,.06),transparent 60%);
+  opacity:0;transition:opacity .35s;
+}
+.why-card:hover{background:var(--dark3)}
+.why-card:hover::before{transform:scaleX(1)}
+.why-card:hover::after{opacity:1}
+.why-icon{
+  font-size:2rem;margin-bottom:1.5rem;
+  display:block;
+  filter:drop-shadow(0 0 12px rgba(201,169,110,.4));
+}
+.why-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.6rem;font-weight:300;
+  color:var(--white);margin-bottom:.8rem;
+}
+.why-text{font-size:.78rem;line-height:1.85;color:var(--text2)}
+
+/* SERVICES */
+#services{background:var(--dark)}
+.services-intro{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:4rem;align-items:end;
+  margin-bottom:5rem;
+}
+.services-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:2rem;
+}
+.service-card{
+  background:var(--dark2);
+  border:1px solid rgba(201,169,110,.08);
+  padding:2.5rem;
+  position:relative;overflow:hidden;
+  transition:transform .4s ease,border-color .4s,box-shadow .4s;
+  cursor:none;
+}
+.service-card-glow{
+  position:absolute;
+  width:200px;height:200px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(201,169,110,.12),transparent 70%);
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  top:var(--gy,50%);left:var(--gx,50%);
+  transition:opacity .3s;opacity:0;
+}
+.service-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(201,169,110,.25);
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.service-card:hover .service-card-glow{opacity:1}
+.service-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;font-weight:300;
+  color:rgba(201,169,110,.12);
+  line-height:1;
+  margin-bottom:1rem;
+}
+.service-icon{font-size:1.8rem;margin-bottom:1.2rem;display:block}
+.service-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.7rem;font-weight:300;
+  color:var(--white);
+  margin-bottom:.8rem;
+}
+.service-desc{font-size:.78rem;line-height:1.85;color:var(--text2);margin-bottom:1.5rem}
+.service-price{
+  font-size:.65rem;letter-spacing:.3em;color:var(--gold);
+  border-top:1px solid rgba(201,169,110,.15);
+  padding-top:1rem;text-transform:uppercase;
+}
+.service-tag{
+  display:inline-block;
+  font-size:.55rem;letter-spacing:.25em;
+  color:var(--black);background:var(--gold);
+  padding:.25rem .7rem;
+  text-transform:uppercase;
+  margin-bottom:1.5rem;
+}
+
+/* GALLERY STRIP */
+#gallery{
+  padding:0;
+  background:var(--black);
+  overflow:hidden;
+}
+.gallery-track{
+  display:flex;
+  animation:galleryScroll 30s linear infinite;
+  width:max-content;
+}
+.gallery-track:hover{animation-play-state:paused}
+@keyframes galleryScroll{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-50%)}
+}
+.gallery-item{
+  width:280px;height:360px;
+  flex-shrink:0;
+  margin-right:2px;
+  background:var(--dark2);
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.gallery-item-inner{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:.5rem;
+  background:linear-gradient(135deg,var(--dark3),var(--dark2));
+  transition:transform .6s ease;
+}
+.gallery-item:hover .gallery-item-inner{transform:scale(1.04)}
+.gallery-emoji{font-size:3rem;filter:grayscale(.3)}
+.gallery-label{font-size:.6rem;letter-spacing:.3em;color:var(--text2);text-transform:uppercase}
+
+/* BOOKING CTA */
+#booking{
+  background:var(--dark2);
+  text-align:center;
+  padding:8rem clamp(1.5rem,6vw,8rem);
+  position:relative;overflow:hidden;
+}
+.booking-glow{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(201,169,110,.06),transparent);
+}
+.booking-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.5rem,6vw,5rem);
+  font-weight:300;
+  color:var(--white);
+  margin-bottom:1.5rem;
+  position:relative;z-index:1;
+}
+.booking-sub{
+  font-size:.82rem;letter-spacing:.15em;
+  color:var(--text2);
+  margin-bottom:3rem;
+  position:relative;z-index:1;
+}
+.btn-gold{
+  display:inline-flex;align-items:center;gap:.7rem;
+  background:var(--gold);
+  color:var(--black);
+  padding:1rem 3rem;
+  font-family:'Josefin Sans',sans-serif;
+  font-size:.7rem;letter-spacing:.35em;
+  text-transform:uppercase;text-decoration:none;
+  transition:background .3s,box-shadow .3s,gap .3s;
+  position:relative;z-index:1;
+}
+.btn-gold:hover{
+  background:var(--gold-light);
+  box-shadow:0 0 40px rgba(201,169,110,.35);
+  gap:1.2rem;
+}
+.btn-outline{
+  display:inline-flex;align-items:center;gap:.7rem;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  padding:.9rem 2.5rem;
+  font-family:'Josefin Sans',sans-serif;
+  font-size:.7rem;letter-spacing:.35em;
+  text-transform:uppercase;text-decoration:none;
+  margin-left:1rem;
+  transition:background .3s,color .3s,gap .3s;
+  position:relative;z-index:1;
+}
+.btn-outline:hover{background:rgba(201,169,110,.1);gap:1.2rem}
+
+/* CONTACT + MAP */
+#contact{background:var(--black)}
+.contact-grid{
+  display:grid;
+  grid-template-columns:1fr 1.5fr;
+  gap:4rem;
+  align-items:start;
+}
+.contact-info{display:flex;flex-direction:column;gap:2.5rem}
+.contact-item{display:flex;flex-direction:column;gap:.5rem}
+.contact-item-label{
+  font-size:.6rem;letter-spacing:.4em;color:var(--gold);
+  text-transform:uppercase;opacity:.7;
+}
+.contact-item-value{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.2rem;font-weight:300;color:var(--white);
+}
+.contact-item-value a{color:inherit;text-decoration:none;transition:color .25s}
+.contact-item-value a:hover{color:var(--gold)}
+.hours-grid{display:flex;flex-direction:column;gap:.4rem}
+.hours-row{
+  display:flex;justify-content:space-between;
+  font-size:.75rem;color:var(--text2);
+  padding:.3rem 0;
+  border-bottom:1px solid rgba(201,169,110,.06);
+}
+.hours-row:last-child{border-bottom:none}
+.hours-time{color:var(--gold-light)}
+.map-container{
+  width:100%;
+  height:420px;
+  border:1px solid rgba(201,169,110,.15);
+  position:relative;overflow:hidden;
+}
+.map-container iframe{
+  width:100%;height:100%;border:none;
+  filter:grayscale(80%) invert(90%) contrast(90%) hue-rotate(180deg) saturate(0.5);
+  transition:filter .5s;
+}
+.map-container:hover iframe{filter:grayscale(40%) invert(85%) contrast(92%) hue-rotate(180deg) saturate(0.7)}
+
+/* FOOTER */
+footer{
+  background:var(--dark);
+  padding:4rem clamp(1.5rem,6vw,8rem) 2.5rem;
+  border-top:1px solid rgba(201,169,110,.08);
+}
+.footer-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:3rem;gap:3rem;flex-wrap:wrap;
+}
+.footer-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.8rem;font-weight:300;color:var(--gold);
+  letter-spacing:.2em;
+}
+.footer-logo-sub{
+  font-size:.55rem;letter-spacing:.5em;color:var(--text2);
+  text-transform:uppercase;margin-top:.3rem;
+}
+.footer-links{
+  display:flex;gap:3rem;flex-wrap:wrap;
+}
+.footer-col-title{
+  font-size:.6rem;letter-spacing:.4em;color:var(--gold);
+  text-transform:uppercase;margin-bottom:1.2rem;opacity:.7;
+}
+.footer-col-links{
+  list-style:none;display:flex;flex-direction:column;gap:.8rem;
+}
+.footer-col-links a{
+  font-size:.73rem;color:var(--text2);text-decoration:none;
+  transition:color .25s;letter-spacing:.08em;
+}
+.footer-col-links a:hover{color:var(--gold)}
+.footer-bottom{
+  border-top:1px solid rgba(201,169,110,.06);
+  padding-top:2rem;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-copy{font-size:.65rem;color:var(--text2);letter-spacing:.1em}
+
+/* DIVIDERS */
+.divider{
+  width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,169,110,.2),transparent);
+  margin:0;
+}
+.section-ornament{
+  display:flex;align-items:center;gap:1rem;
+  justify-content:center;margin:2rem 0 3rem;
+  color:rgba(201,169,110,.3);font-size:.75rem;
+  letter-spacing:.5em;
+}
+.section-ornament::before,.section-ornament::after{
+  content:'';flex:1;max-width:80px;height:1px;
+  background:rgba(201,169,110,.2);
+}
+
+/* SCROLL REVEAL */
+.reveal{
+  opacity:0;transform:translateY(40px);
+  transition:opacity .8s ease,transform .8s ease;
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+
+/* LANG HIDDEN */
+[data-lang]{display:none}
+[data-lang].active{display:block}
+[data-lang-inline]{display:none}
+[data-lang-inline].active{display:inline}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .about-grid,.services-intro,.contact-grid{grid-template-columns:1fr}
+  .about-visual{height:280px}
+  .footer-links{gap:2rem}
+}
+@media(max-width:680px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .lang-switcher{gap:.3rem}
+  .hero-title{font-size:clamp(2.5rem,12vw,5rem)}
+  .about-grid{gap:2.5rem}
+  .services-intro{gap:2rem;margin-bottom:3rem}
+  .footer-top{flex-direction:column}
+  .footer-bottom{flex-direction:column;text-align:center}
+  section{padding:4rem 1.5rem}
+}
+@media(hover:none){
+  .cursor,.cursor-ring{display:none}
+  *{cursor:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-scene">
+    <div class="loader-logo">Stay<br><em style="font-style:italic;color:#e8d5a3">Beauty</em></div>
+    <div class="loader-sub">Prague · Salon & Beauty Studio</div>
+    <div class="loader-bar"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">SB·Prague</a>
+  <ul class="nav-links">
+    <li><a href="#about" data-nav="about">
+      <span data-lang="cs" class="active">O nás</span>
+      <span data-lang="en">About</span>
+      <span data-lang="de">Über uns</span>
+      <span data-lang="ru">О нас</span>
+    </a></li>
+    <li><a href="#why" data-nav="why">
+      <span data-lang="cs" class="active">Výhody</span>
+      <span data-lang="en">Why Us</span>
+      <span data-lang="de">Vorteile</span>
+      <span data-lang="ru">Преимущества</span>
+    </a></li>
+    <li><a href="#services" data-nav="services">
+      <span data-lang="cs" class="active">Služby</span>
+      <span data-lang="en">Services</span>
+      <span data-lang="de">Leistungen</span>
+      <span data-lang="ru">Услуги</span>
+    </a></li>
+    <li><a href="#contact" data-nav="contact">
+      <span data-lang="cs" class="active">Kontakt</span>
+      <span data-lang="en">Contact</span>
+      <span data-lang="de">Kontakt</span>
+      <span data-lang="ru">Контакт</span>
+    </a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <button class="hamburger" id="ham" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#about" onclick="toggleMenu()">
+    <span data-lang="cs" class="active">O nás</span>
+    <span data-lang="en">About</span>
+    <span data-lang="de">Über uns</span>
+    <span data-lang="ru">О нас</span>
+  </a>
+  <a href="#why" onclick="toggleMenu()">
+    <span data-lang="cs" class="active">Výhody</span>
+    <span data-lang="en">Why Us</span>
+    <span data-lang="de">Vorteile</span>
+    <span data-lang="ru">Преимущества</span>
+  </a>
+  <a href="#services" onclick="toggleMenu()">
+    <span data-lang="cs" class="active">Služby</span>
+    <span data-lang="en">Services</span>
+    <span data-lang="de">Leistungen</span>
+    <span data-lang="ru">Услуги</span>
+  </a>
+  <a href="#contact" onclick="toggleMenu()">
+    <span data-lang="cs" class="active">Kontakt</span>
+    <span data-lang="en">Contact</span>
+    <span data-lang="de">Kontakt</span>
+    <span data-lang="ru">Контакт</span>
+  </a>
+  <div class="mobile-lang">
+    <button class="lang-btn" onclick="setLang('cs');toggleMenu()">CS</button>
+    <button class="lang-btn" onclick="setLang('en');toggleMenu()">EN</button>
+    <button class="lang-btn" onclick="setLang('de');toggleMenu()">DE</button>
+    <button class="lang-btn" onclick="setLang('ru');toggleMenu()">RU</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">
+      <span data-lang="cs" class="active">Praha · Exkluzivní salon krásy</span>
+      <span data-lang="en">Prague · Exclusive Beauty Salon</span>
+      <span data-lang="de">Prag · Exklusiver Beautysalon</span>
+      <span data-lang="ru">Прага · Эксклюзивный салон красоты</span>
+    </p>
+    <h1 class="hero-title">
+      <span data-lang="cs" class="active">Stay<br><em>Beauty</em></span>
+      <span data-lang="en">Stay<br><em>Beauty</em></span>
+      <span data-lang="de">Stay<br><em>Beauty</em></span>
+      <span data-lang="ru">Stay<br><em>Beauty</em></span>
+    </h1>
+    <p class="hero-subtitle">
+      <span data-lang="cs" class="active">Vaše krása je naše vášeň</span>
+      <span data-lang="en">Your beauty is our passion</span>
+      <span data-lang="de">Ihre Schönheit ist unsere Leidenschaft</span>
+      <span data-lang="ru">Ваша красота — наша страсть</span>
+    </p>
+    <a href="#services" class="hero-cta">
+      <span data-lang="cs" class="active">Prozkoumat služby →</span>
+      <span data-lang="en">Explore Services →</span>
+      <span data-lang="de">Leistungen entdecken →</span>
+      <span data-lang="ru">Смотреть услуги →</span>
+    </a>
+  </div>
+  <div class="hero-scroll">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-box about-box-1">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;">
+          <span style="font-size:4rem">💄</span>
+          <span style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold);letter-spacing:.2em;opacity:.8">Stay Beauty</span>
+        </div>
+      </div>
+      <div class="about-box about-box-2">
+        <div class="about-stat">5★</div>
+        <div class="about-stat-label">
+          <span data-lang="cs" class="active">Hodnocení klientů</span>
+          <span data-lang="en">Client Rating</span>
+          <span data-lang="de">Kundenbewertung</span>
+          <span data-lang="ru">Рейтинг клиентов</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="section-label reveal">
+        <span data-lang="cs" class="active">Příběh salonu</span>
+        <span data-lang="en">Our Story</span>
+        <span data-lang="de">Unsere Geschichte</span>
+        <span data-lang="ru">Наша история</span>
+      </p>
+      <h2 class="section-title reveal reveal-delay-1">
+        <span data-lang="cs" class="active">Krása<br>bez <em>kompromisů</em></span>
+        <span data-lang="en">Beauty<br>without <em>compromise</em></span>
+        <span data-lang="de">Schönheit<br>ohne <em>Kompromisse</em></span>
+        <span data-lang="ru">Красота<br>без <em>компромиссов</em></span>
+      </h2>
+      <div class="about-gold-line"></div>
+      <p class="section-body reveal reveal-delay-2">
+        <span data-lang="cs" class="active">Stay Beauty Prague je exkluzivní salon krásy v srdci Prahy, kde se setkává tradiční řemeslná zručnost s moderními trendy. Nabízíme komplexní péči o vlasy, nehty, obličej i tělo — vše na jednom místě, s přístupem šitým na míru každé klientce.</span>
+        <span data-lang="en">Stay Beauty Prague is an exclusive beauty salon in the heart of Prague, where traditional craftsmanship meets modern trends. We offer comprehensive hair, nail, face and body care — all in one place, with a personalized approach tailored to every client.</span>
+        <span data-lang="de">Stay Beauty Prague ist ein exklusiver Beautysalon im Herzen Prags, wo traditionelles Handwerk auf moderne Trends trifft. Wir bieten umfassende Haar-, Nagel-, Gesichts- und Körperpflege — alles an einem Ort, mit einem individuell angepassten Ansatz für jede Kundin.</span>
+        <span data-lang="ru">Stay Beauty Prague — эксклюзивный салон красоты в самом сердце Праги, где традиционное мастерство встречается с современными трендами. Мы предлагаем комплексный уход за волосами, ногтями, лицом и телом — всё в одном месте, с индивидуальным подходом к каждой клиентке.</span>
+      </p>
+      <div style="margin-top:2.5rem;display:flex;gap:3rem;flex-wrap:wrap" class="reveal reveal-delay-3">
+        <div>
+          <div class="about-stat" style="font-size:2.5rem">100+</div>
+          <div class="about-stat-label">
+            <span data-lang="cs" class="active">Spokojených klientek</span>
+            <span data-lang="en">Happy Clients</span>
+            <span data-lang="de">Zufriedene Kundinnen</span>
+            <span data-lang="ru">Довольных клиентов</span>
+          </div>
+        </div>
+        <div>
+          <div class="about-stat" style="font-size:2.5rem">15+</div>
+          <div class="about-stat-label">
+            <span data-lang="cs" class="active">Služeb v nabídce</span>
+            <span data-lang="en">Services Offered</span>
+            <span data-lang="de">Angebotene Leistungen</span>
+            <span data-lang="ru">Предлагаемых услуг</span>
+          </div>
+        </div>
+        <div>
+          <div class="about-stat" style="font-size:2.5rem">4</div>
+          <div class="about-stat-label">
+            <span data-lang="cs" class="active">Jazyky</span>
+            <span data-lang="en">Languages</span>
+            <span data-lang="de">Sprachen</span>
+            <span data-lang="ru">Языка</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHY US -->
+<section id="why">
+  <div style="text-align:center;margin-bottom:1rem">
+    <p class="section-label reveal" style="justify-content:center">
+      <span data-lang="cs" class="active">Proč si vybrat nás</span>
+      <span data-lang="en">Why Choose Us</span>
+      <span data-lang="de">Warum wir</span>
+      <span data-lang="ru">Почему мы</span>
+    </p>
+    <h2 class="section-title reveal" style="text-align:center">
+      <span data-lang="cs" class="active">Naše <em>přednosti</em></span>
+      <span data-lang="en">Our <em>advantages</em></span>
+      <span data-lang="de">Unsere <em>Vorteile</em></span>
+      <span data-lang="ru">Наши <em>преимущества</em></span>
+    </h2>
+  </div>
+  <div class="section-ornament">✦</div>
+  <div class="why-grid">
+    <div class="why-card reveal" onmousemove="cardGlow(this,event)">
+      <span class="why-icon">👑</span>
+      <h3 class="why-title">
+        <span data-lang="cs" class="active">Prémiová kvalita</span>
+        <span data-lang="en">Premium Quality</span>
+        <span data-lang="de">Premium Qualität</span>
+        <span data-lang="ru">Премиум качество</span>
+      </h3>
+      <p class="why-text">
+        <span data-lang="cs" class="active">Používáme výhradně profesionální produkty od certifikovaných výrobců, které zaručují bezpečnost a skvělé výsledky.</span>
+        <span data-lang="en">We use only professional products from certified manufacturers, guaranteeing safety and excellent results.</span>
+        <span data-lang="de">Wir verwenden ausschließlich professionelle Produkte zertifizierter Hersteller — für Sicherheit und hervorragende Ergebnisse.</span>
+        <span data-lang="ru">Мы используем исключительно профессиональные продукты от сертифицированных производителей, гарантирующие безопасность и отличные результаты.</span>
+      </p>
+    </div>
+    <div class="why-card reveal reveal-delay-1" onmousemove="cardGlow(this,event)">
+      <span class="why-icon">🌍</span>
+      <h3 class="why-title">
+        <span data-lang="cs" class="active">4 jazyky</span>
+        <span data-lang="en">4 Languages</span>
+        <span data-lang="de">4 Sprachen</span>
+        <span data-lang="ru">4 языка</span>
+      </h3>
+      <p class="why-text">
+        <span data-lang="cs" class="active">Komunikujeme plynně česky, anglicky, německy a rusky. Každý klient se u nás cítí jako doma.</span>
+        <span data-lang="en">We communicate fluently in Czech, English, German and Russian. Every client feels at home with us.</span>
+        <span data-lang="de">Wir sprechen fließend Tschechisch, Englisch, Deutsch und Russisch. Jeder Kunde fühlt sich bei uns zu Hause.</span>
+        <span data-lang="ru">Мы свободно общаемся на чешском, английском, немецком и русском языках. Каждый клиент чувствует себя у нас как дома.</span>
+      </p>
+    </div>
+    <div class="why-card reveal reveal-delay-2" onmousemove="cardGlow(this,event)">
+      <span class="why-icon">✨</span>
+      <h3 class="why-title">
+        <span data-lang="cs" class="active">Individuální přístup</span>
+        <span data-lang="en">Individual Approach</span>
+        <span data-lang="de">Individueller Ansatz</span>
+        <span data-lang="ru">Индивидуальный подход</span>
+      </h3>
+      <p class="why-text">
+        <span data-lang="cs" class="active">Každá klientka je pro nás jedinečná. Přizpůsobíme každou proceduru přesně vašim potřebám a přáním.</span>
+        <span data-lang="en">Every client is unique to us. We tailor each procedure precisely to your needs and wishes.</span>
+        <span data-lang="de">Jede Kundin ist für uns einzigartig. Wir passen jede Behandlung genau an Ihre Bedürfnisse und Wünsche an.</span>
+        <span data-lang="ru">Каждая клиентка для нас уникальна. Мы адаптируем каждую процедуру точно под ваши потребности и пожелания.</span>
+      </p>
+    </div>
+    <div class="why-card reveal reveal-delay-3" onmousemove="cardGlow(this,event)">
+      <span class="why-icon">🏆</span>
+      <h3 class="why-title">
+        <span data-lang="cs" class="active">Zkušení odborníci</span>
+        <span data-lang="en">Expert Specialists</span>
+        <span data-lang="de">Erfahrene Spezialisten</span>
+        <span data-lang="ru">Опытные специалисты</span>
+      </h3>
+      <p class="why-text">
+        <span data-lang="cs" class="active">Náš tým tvoří certifikovaní profesionálové s mezinárodními zkušenostmi a neustálým vzděláváním v nejnovějších trendech.</span>
+        <span data-lang="en">Our team consists of certified professionals with international experience and continuous training in the latest trends.</span>
+        <span data-lang="de">Unser Team besteht aus zertifizierten Fachleuten mit internationaler Erfahrung und ständiger Weiterbildung in den neuesten Trends.</span>
+        <span data-lang="ru">Наша команда состоит из сертифицированных профессионалов с международным опытом и постоянным обучением новейшим трендам.</span>
+      </p>
+    </div>
+    <div class="why-card reveal reveal-delay-1" onmousemove="cardGlow(this,event)">
+      <span class="why-icon">📍</span>
+      <h3 class="why-title">
+        <span data-lang="cs" class="active">Skvělá poloha</span>
+        <span data-lang="en">Prime Location</span>
+        <span data-lang="de">Beste Lage</span>
+        <span data-lang="ru">Отличное расположение</span>
+      </h3>
+      <p class="why-text">
+        <span data-lang="cs" class="active">Nacházíme se přímo v centru Prahy, snadno dostupní MHD i autem. Vaše pohodlí je pro nás prioritou.</span>
+        <span data-lang="en">We are located right in the center of Prague, easily accessible by public transport and car. Your comfort is our priority.</span>
+        <span data-lang="de">Wir befinden uns direkt im Herzen Prags, gut erreichbar mit öffentlichen Verkehrsmitteln und dem Auto.</span>
+        <span data-lang="ru">Мы находимся в самом центре Праги, удобно добираться на общественном транспорте и на автомобиле.</span>
+      </p>
+    </div>
+    <div class="why-card reveal reveal-delay-2" onmousemove="cardGlow(this,event)">
+      <span class="why-icon">💬</span>
+      <h3 class="why-title">
+        <span data-lang="cs" class="active">Záruka spokojenosti</span>
+        <span data-lang="en">Satisfaction Guarantee</span>
+        <span data-lang="de">Zufriedenheitsgarantie</span>
+        <span data-lang="ru">Гарантия удовлетворения</span>
+      </h3>
+      <p class="why-text">
+        <span data-lang="cs" class="active">Vaše spokojenost je pro nás na prvním místě. Pokud nejste spokojeni, bezplatně situaci napravíme.</span>
+        <span data-lang="en">Your satisfaction comes first. If you are not satisfied, we will correct the situation free of charge.</span>
+        <span data-lang="de">Ihre Zufriedenheit steht für uns an erster Stelle. Wenn Sie nicht zufrieden sind, beheben wir die Situation kostenlos.</span>
+        <span data-lang="ru">Ваше удовлетворение — наш приоритет. Если вы недовольны, мы исправим ситуацию бесплатно.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-intro">
+    <div>
+      <p class="section-label reveal">
+        <span data-lang="cs" class="active">Naše nabídka</span>
+        <span data-lang="en">What We Offer</span>
+        <span data-lang="de">Unser Angebot</span>
+        <span data-lang="ru">Наше предложение</span>
+      </p>
+      <h2 class="section-title reveal reveal-delay-1">
+        <span data-lang="cs" class="active">Kompletní péče<br>o vaši <em>krásu</em></span>
+        <span data-lang="en">Complete care<br>for your <em>beauty</em></span>
+        <span data-lang="de">Vollständige Pflege<br>für Ihre <em>Schönheit</em></span>
+        <span data-lang="ru">Комплексный уход<br>за вашей <em>красотой</em></span>
+      </h2>
+    </div>
+    <p class="section-body reveal reveal-delay-2">
+      <span data-lang="cs" class="active">Od střihu přes barvení, manikúru a pedikúru až po kosmetické ošetření a řasy — nabízíme vše, co potřebujete pro dokonalý vzhled a pohodu.</span>
+      <span data-lang="en">From haircuts and coloring to manicure, pedicure, facials and lash treatments — we offer everything you need for a perfect look and well-being.</span>
+      <span data-lang="de">Von Haarschnitt und Färbung über Maniküre und Pediküre bis hin zu Kosmetikbehandlungen und Wimpern — wir bieten alles für einen perfekten Look.</span>
+      <span data-lang="ru">От стрижки и окрашивания до маникюра, педикюра, косметических процедур и ресниц — мы предлагаем всё необходимое для идеального вида.</span>
+    </p>
+  </div>
+  <div class="services-grid">
+    <!-- Service 1 -->
+    <div class="service-card reveal" onmousemove="serviceGlow(this,event)">
+      <div class="service-card-glow"></div>
+      <div class="service-num">01</div>
+      <span class="service-tag">
+        <span data-lang="cs" class="active">Vlasy</span>
+        <span data-lang="en">Hair</span>
+        <span data-lang="de">Haare</span>
+        <span data-lang="ru">Волосы</span>
+      </span>
+      <span class="service-icon">✂️</span>
+      <h3 class="service-name">
+        <span data-lang="cs" class="active">Kadeřnictví & Styling</span>
+        <span data-lang="en">Hairdressing & Styling</span>
+        <span data-lang="de">Friseur & Styling</span>
+        <span data-lang="ru">Парикмахерская & Стайлинг</span>
+      </h3>
+      <p class="service-desc">
+        <span data-lang="cs" class="active">Střihy, barvení (Ombré, Balayage, Airtouch), trvalá, keratinová rekonstrukce, ofuky a slavnostní účesy.</span>
+        <span data-lang="en">Cuts, coloring (Ombré, Balayage, Airtouch), perms, keratin treatment, blow-dries and special occasion hairstyles.</span>
+        <span data-lang="de">Schnitte, Färbungen (Ombré, Balayage, Airtouch), Dauerwellen, Keratin-Behandlung, Föhnen und Festfrisuren.</span>
+        <span data-lang="ru">Стрижки, окрашивание (Омбре, Балаяж, Airtouch), завивка, кератиновое восстановление, укладки и праздничные причёски.</span>
+      </p>
+      <div class="service-price">
+        <span data-lang="cs" class="active">od 400 Kč</span>
+        <span data-lang="en">from 400 CZK</span>
+        <span data-lang="de">ab 400 CZK</span>
+        <span data-lang="ru">от 400 Kč</span>
+      </div>
+    </div>
+    <!-- Service 2 -->
+    <div class="service-card reveal reveal-delay-1" onmousemove="serviceGlow(this,event)">
+      <div class="service-card-glow"></div>
+      <div class="service-num">02</div>
+      <span class="service-tag">
+        <span data-lang="cs" class="active">Nehty</span>
+        <span data-lang="en">Nails</span>
+        <span data-lang="de">Nägel</span>
+        <span data-lang="ru">Ногти</span>
+      </span>
+      <span class="service-icon">💅</span>
+      <h3 class="service-name">
+        <span data-lang="cs" class="active">Manikúra & Pedikúra</span>
+        <span data-lang="en">Manicure & Pedicure</span>
+        <span data-lang="de">Maniküre & Pediküre</span>
+        <span data-lang="ru">Маникюр & Педикюр</span>
+      </h3>
+      <p class="service-desc">
+        <span data-lang="cs" class="active">Klasická, gelová, shellac, P-Shine, japonská manikúra, nail art, modeláž nehtů a luxusní SPA pedikúra.</span>
+        <span data-lang="en">Classic, gel, shellac, P-Shine, Japanese manicure, nail art, nail extensions and luxury SPA pedicure.</span>
+        <span data-lang="de">Klassisch, Gel, Shellac, P-Shine, japanische Maniküre, Nail Art, Nagelmodellage und Luxus-SPA-Pediküre.</span>
+        <span data-lang="ru">Классический, гелевый, шеллак, P-Shine, японский маникюр, nail art, наращивание ногтей и люкс-СПА педикюр.</span>
+      </p>
+      <div class="service-price">
+        <span data-lang="cs" class="active">od 350 Kč</span>
+        <span data-lang="en">from 350 CZK</span>
+        <span data-lang="de">ab 350 CZK</span>
+        <span data-lang="ru">от 350 Kč</span>
+      </div>
+    </div>
+    <!-- Service 3 -->
+    <div class="service-card reveal reveal-delay-2" onmousemove="serviceGlow(this,event)">
+      <div class="service-card-glow"></div>
+      <div class="service-num">03</div>
+      <span class="service-tag">
+        <span data-lang="cs" class="active">Pleť</span>
+        <span data-lang="en">Face</span>
+        <span data-lang="de">Gesicht</span>
+        <span data-lang="ru">Лицо</span>
+      </span>
+      <span class="service-icon">🌿</span>
+      <h3 class="service-name">
+        <span data-lang="cs" class="active">Kosmetická ošetření</span>
+        <span data-lang="en">Facial Treatments</span>
+        <span data-lang="de">Kosmetikbehandlungen</span>
+        <span data-lang="ru">Косметические процедуры</span>
+      </h3>
+      <p class="service-desc">
+        <span data-lang="cs" class="active">Hloubkové čištění, anti-aging ošetření, hydratační masky, peeling, liftingové procedury a kosmetická masáž obličeje.</span>
+        <span data-lang="en">Deep cleansing, anti-aging treatments, hydrating masks, peelings, lifting procedures and facial massage.</span>
+        <span data-lang="de">Tiefenreinigung, Anti-Aging-Behandlungen, Feuchtigkeitsmasken, Peeling, Lifting-Verfahren und Gesichtsmassage.</span>
+        <span data-lang="ru">Глубокое очищение, антивозрастные процедуры, увлажняющие маски, пилинг, лифтинг и массаж лица.</span>
+      </p>
+      <div class="service-price">
+        <span data-lang="cs" class="active">od 600 Kč</span>
+        <span data-lang="en">from 600 CZK</span>
+        <span data-lang="de">ab 600 CZK</span>
+        <span data-lang="ru">от 600 Kč</span>
+      </div>
+    </div>
+    <!-- Service 4 -->
+    <div class="service-card reveal" onmousemove="serviceGlow(this,event)">
+      <div class="service-card-glow"></div>
+      <div class="service-num">04</div>
+      <span class="service-tag">
+        <span data-lang="cs" class="active">Řasy & Obočí</span>
+        <span data-lang="en">Lashes & Brows</span>
+        <span data-lang="de">Wimpern & Brauen</span>
+        <span data-lang="ru">Ресницы & Брови</span>
+      </span>
+      <span class="service-icon">👁️</span>
+      <h3 class="service-name">
+        <span data-lang="cs" class="active">Řasy & Obočí</span>
+        <span data-lang="en">Lashes & Brows</span>
+        <span data-lang="de">Wimpern & Brauen</span>
+        <span data-lang="ru">Ресницы & Брови</span>
+      </h3>
+      <p class="service-desc">
+        <span data-lang="cs" class="active">Prodlužování řas 1D–6D, laminace, barvení, tvarování a korekce obočí, microblading a permanentní makeup.</span>
+        <span data-lang="en">Lash extensions 1D–6D, lamination, tinting, eyebrow shaping and correction, microblading and permanent makeup.</span>
+        <span data-lang="de">Wimpernverlängerung 1D–6D, Laminierung, Tönung, Brauen-Styling und -Korrektur, Microblading und Permanent-Make-up.</span>
+        <span data-lang="ru">Наращивание ресниц 1D–6D, ламинирование, окрашивание, моделирование и коррекция бровей, микроблейдинг и перманентный макияж.</span>
+      </p>
+      <div class="service-price">
+        <span data-lang="cs" class="active">od 500 Kč</span>
+        <span data-lang="en">from 500 CZK</span>
+        <span data-lang="de">ab 500 CZK</span>
+        <span data-lang="ru">от 500 Kč</span>
+      </div>
+    </div>
+    <!-- Service 5 -->
+    <div class="service-card reveal reveal-delay-1" onmousemove="serviceGlow(this,event)">
+      <div class="service-card-glow"></div>
+      <div class="service-num">05</div>
+      <span class="service-tag">
+        <span data-lang="cs" class="active">Depilace</span>
+        <span data-lang="en">Waxing</span>
+        <span data-lang="de">Haarentfernung</span>
+        <span data-lang="ru">Депиляция</span>
+      </span>
+      <span class="service-icon">🌸</span>
+      <h3 class="service-name">
+        <span data-lang="cs" class="active">Depilace & Epilace</span>
+        <span data-lang="en">Waxing & Epilation</span>
+        <span data-lang="de">Waxing & Epilation</span>
+        <span data-lang="ru">Депиляция & Эпиляция</span>
+      </h3>
+      <p class="service-desc">
+        <span data-lang="cs" class="active">Teplý vosk, brazilská depilace, cukrová pasta — pro ženy i muže. Šetrné a efektivní metody pro hladkou pokožku.</span>
+        <span data-lang="en">Warm wax, Brazilian waxing, sugar paste — for women and men. Gentle and effective methods for smooth skin.</span>
+        <span data-lang="de">Warmes Wachs, brasilianische Enthaarung, Zuckerpaste — für Damen und Herren. Sanfte und effektive Methoden für glatte Haut.</span>
+        <span data-lang="ru">Тёплый воск, бразильская депиляция, сахарная паста — для женщин и мужчин. Бережные и эффективные методы для гладкой кожи.</span>
+      </p>
+      <div class="service-price">
+        <span data-lang="cs" class="active">od 200 Kč</span>
+        <span data-lang="en">from 200 CZK</span>
+        <span data-lang="de">ab 200 CZK</span>
+        <span data-lang="ru">от 200 Kč</span>
+      </div>
+    </div>
+    <!-- Service 6 -->
+    <div class="service-card reveal reveal-delay-2" onmousemove="serviceGlow(this,event)">
+      <div class="service-card-glow"></div>
+      <div class="service-num">06</div>
+      <span class="service-tag">
+        <span data-lang="cs" class="active">Makeup</span>
+        <span data-lang="en">Makeup</span>
+        <span data-lang="de">Make-up</span>
+        <span data-lang="ru">Макияж</span>
+      </span>
+      <span class="service-icon">💋</span>
+      <h3 class="service-name">
+        <span data-lang="cs" class="active">Makeup & Líčení</span>
+        <span data-lang="en">Makeup & Styling</span>
+        <span data-lang="de">Make-up & Styling</span>
+        <span data-lang="ru">Макияж & Стайлинг</span>
+      </h3>
+      <p class="service-desc">
+        <span data-lang="cs" class="active">Denní, večerní a svatební líčení od zkušených makeup artistek. Individuální konzultace a styling dle vašeho přání.</span>
+        <span data-lang="en">Day, evening and bridal makeup by experienced makeup artists. Individual consultation and styling to your preference.</span>
+        <span data-lang="de">Tages-, Abend- und Hochzeits-Make-up von erfahrenen Make-up-Artists. Individuelle Beratung und Styling nach Ihren Wünschen.</span>
+        <span data-lang="ru">Дневной, вечерний и свадебный макияж от опытных визажистов. Индивидуальная консультация и стайлинг по вашему желанию.</span>
+      </p>
+      <div class="service-price">
+        <span data-lang="cs" class="active">od 800 Kč</span>
+        <span data-lang="en">from 800 CZK</span>
+        <span data-lang="de">ab 800 CZK</span>
+        <span data-lang="ru">от 800 Kč</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY STRIP -->
+<section id="gallery">
+  <div class="gallery-track" id="galleryTrack">
+    <!-- items duplicated for infinite loop -->
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">✂️</div><div class="gallery-label">Haircut</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💅</div><div class="gallery-label">Manicure</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">🌿</div><div class="gallery-label">Facial</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">👁️</div><div class="gallery-label">Lashes</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💇</div><div class="gallery-label">Balayage</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💋</div><div class="gallery-label">Makeup</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">🌸</div><div class="gallery-label">Waxing</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">✨</div><div class="gallery-label">Glow</div></div></div>
+    <!-- duplicated -->
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">✂️</div><div class="gallery-label">Haircut</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💅</div><div class="gallery-label">Manicure</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">🌿</div><div class="gallery-label">Facial</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">👁️</div><div class="gallery-label">Lashes</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💇</div><div class="gallery-label">Balayage</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💋</div><div class="gallery-label">Makeup</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">🌸</div><div class="gallery-label">Waxing</div></div></div>
+    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">✨</div><div class="gallery-label">Glow</div></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BOOKING CTA -->
+<section id="booking">
+  <div class="booking-glow"></div>
+  <p class="section-label reveal" style="justify-content:center;margin-bottom:1rem">
+    <span data-lang="cs" class="active">Rezervace</span>
+    <span data-lang="en">Book Now</span>
+    <span data-lang="de">Buchung</span>
+    <span data-lang="ru">Запись</span>
+  </p>
+  <h2 class="booking-title reveal reveal-delay-1">
+    <span data-lang="cs" class="active">Připraveny<br><em style="font-style:italic;color:var(--gold)">transformovat</em> váš vzhled</span>
+    <span data-lang="en">Ready to<br><em style="font-style:italic;color:var(--gold)">transform</em> your look</span>
+    <span data-lang="de">Bereit, Ihr Aussehen<br>zu <em style="font-style:italic;color:var(--gold)">transformieren</em></span>
+    <span data-lang="ru">Готовы<br><em style="font-style:italic;color:var(--gold)">преобразить</em> ваш образ</span>
+  </h2>
+  <p class="booking-sub reveal reveal-delay-2">
+    <span data-lang="cs" class="active">Zavolejte nám nebo napište — rádi si najdeme čas pro vás</span>
+    <span data-lang="en">Call us or send a message — we will gladly find the time for you</span>
+    <span data-lang="de">Rufen Sie uns an oder schreiben Sie — wir finden gerne Zeit für Sie</span>
+    <span data-lang="ru">Позвоните нам или напишите — мы с радостью найдём для вас время</span>
+  </p>
+  <div class="reveal reveal-delay-3">
+    <a href="tel:+420" class="btn-gold">
+      <span data-lang="cs" class="active">Zavolat nyní</span>
+      <span data-lang="en">Call Now</span>
+      <span data-lang="de">Jetzt anrufen</span>
+      <span data-lang="ru">Позвонить</span>
+    </a>
+    <a href="#contact" class="btn-outline">
+      <span data-lang="cs" class="active">Kontakt</span>
+      <span data-lang="en">Contact</span>
+      <span data-lang="de">Kontakt</span>
+      <span data-lang="ru">Контакт</span>
+    </a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT + MAP -->
+<section id="contact">
+  <div class="contact-grid">
+    <div>
+      <p class="section-label reveal">
+        <span data-lang="cs" class="active">Najdete nás</span>
+        <span data-lang="en">Find Us</span>
+        <span data-lang="de">Finden Sie uns</span>
+        <span data-lang="ru">Найдите нас</span>
+      </p>
+      <h2 class="section-title reveal reveal-delay-1">
+        <span data-lang="cs" class="active"><em>Kontakt</em> &<br>Otevírací doby</span>
+        <span data-lang="en"><em>Contact</em> &<br>Opening Hours</span>
+        <span data-lang="de"><em>Kontakt</em> &<br>Öffnungszeiten</span>
+        <span data-lang="ru"><em>Контакты</em> &<br>Часы работы</span>
+      </h2>
+      <div class="contact-info" style="margin-top:2.5rem">
+        <div class="contact-item reveal">
+          <div class="contact-item-label">
+            <span data-lang="cs" class="active">Adresa</span>
+            <span data-lang="en">Address</span>
+            <span data-lang="de">Adresse</span>
+            <span data-lang="ru">Адрес</span>
+          </div>
+          <div class="contact-item-value">Praha, Česká republika<br><span style="font-size:1rem;color:var(--text2)">50°05'06"N, 14°25'31"E</span></div>
+        </div>
+        <div class="contact-item reveal reveal-delay-1">
+          <div class="contact-item-label">
+            <span data-lang="cs" class="active">Telefon</span>
+            <span data-lang="en">Phone</span>
+            <span data-lang="de">Telefon</span>
+            <span data-lang="ru">Телефон</span>
+          </div>
+          <div class="contact-item-value"><a href="tel:+420">+420 — kontaktujte nás</a></div>
+        </div>
+        <div class="contact-item reveal reveal-delay-2">
+          <div class="contact-item-label">
+            <span data-lang="cs" class="active">Otevírací doba</span>
+            <span data-lang="en">Opening Hours</span>
+            <span data-lang="de">Öffnungszeiten</span>
+            <span data-lang="ru">Часы работы</span>
+          </div>
+          <div class="hours-grid">
+            <div class="hours-row">
+              <span data-lang="cs" class="active">Pondělí–Pátek</span>
+              <span data-lang="en">Mon–Fri</span>
+              <span data-lang="de">Mo–Fr</span>
+              <span data-lang="ru">Пн–Пт</span>
+              <span class="hours-time">9:00–20:00</span>
+            </div>
+            <div class="hours-row">
+              <span data-lang="cs" class="active">Sobota</span>
+              <span data-lang="en">Saturday</span>
+              <span data-lang="de">Samstag</span>
+              <span data-lang="ru">Суббота</span>
+              <span class="hours-time">10:00–18:00</span>
+            </div>
+            <div class="hours-row">
+              <span data-lang="cs" class="active">Neděle</span>
+              <span data-lang="en">Sunday</span>
+              <span data-lang="de">Sonntag</span>
+              <span data-lang="ru">Воскресенье</span>
+              <span class="hours-time" style="color:var(--text2)">
+                <span data-lang="cs" class="active">Zavřeno</span>
+                <span data-lang="en">Closed</span>
+                <span data-lang="de">Geschlossen</span>
+                <span data-lang="ru">Закрыто</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="contact-item reveal reveal-delay-3">
+          <div class="contact-item-label">
+            <span data-lang="cs" class="active">Sledujte nás</span>
+            <span data-lang="en">Follow Us</span>
+            <span data-lang="de">Folgen Sie uns</span>
+            <span data-lang="ru">Следите за нами</span>
+          </div>
+          <div class="contact-item-value" style="font-family:'Josefin Sans';font-size:.8rem;letter-spacing:.2em">
+            <a href="#" style="color:var(--gold)">Instagram</a> &nbsp;·&nbsp; <a href="#" style="color:var(--gold)">Facebook</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="map-container">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.9543226!2d14.4252667!3d50.0851139!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b95e51b01c625%3A0xcb31181c344583ef!2sStay%20Beauty%20Prague!5e0!3m2!1scs!2scz!4v1"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Stay Beauty Prague - Map">
+        </iframe>
+      </div>
+      <p style="font-size:.65rem;color:var(--text2);letter-spacing:.1em;margin-top:1rem;text-align:center;opacity:.6">
+        <span data-lang="cs" class="active">Kliknutím na mapu zobrazíte navigaci</span>
+        <span data-lang="en">Click the map to get directions</span>
+        <span data-lang="de">Klicken Sie auf die Karte für die Navigation</span>
+        <span data-lang="ru">Нажмите на карту для навигации</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">Stay Beauty</div>
+      <div class="footer-logo-sub">Prague · Beauty Studio</div>
+      <p style="font-size:.7rem;color:var(--text2);max-width:28ch;margin-top:1.2rem;line-height:1.8">
+        <span data-lang="cs" class="active">Vaše krása je naše vášeň. Vítejte v Stay Beauty Prague.</span>
+        <span data-lang="en">Your beauty is our passion. Welcome to Stay Beauty Prague.</span>
+        <span data-lang="de">Ihre Schönheit ist unsere Leidenschaft. Willkommen bei Stay Beauty Prague.</span>
+        <span data-lang="ru">Ваша красота — наша страсть. Добро пожаловать в Stay Beauty Prague.</span>
+      </p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <div class="footer-col-title">
+          <span data-lang="cs" class="active">Navigace</span>
+          <span data-lang="en">Navigation</span>
+          <span data-lang="de">Navigation</span>
+          <span data-lang="ru">Навигация</span>
+        </div>
+        <ul class="footer-col-links">
+          <li><a href="#about">
+            <span data-lang="cs" class="active">O nás</span>
+            <span data-lang="en">About</span>
+            <span data-lang="de">Über uns</span>
+            <span data-lang="ru">О нас</span>
+          </a></li>
+          <li><a href="#why">
+            <span data-lang="cs" class="active">Výhody</span>
+            <span data-lang="en">Why Us</span>
+            <span data-lang="de">Vorteile</span>
+            <span data-lang="ru">Преимущества</span>
+          </a></li>
+          <li><a href="#services">
+            <span data-lang="cs" class="active">Služby</span>
+            <span data-lang="en">Services</span>
+            <span data-lang="de">Leistungen</span>
+            <span data-lang="ru">Услуги</span>
+          </a></li>
+          <li><a href="#contact">
+            <span data-lang="cs" class="active">Kontakt</span>
+            <span data-lang="en">Contact</span>
+            <span data-lang="de">Kontakt</span>
+            <span data-lang="ru">Контакт</span>
+          </a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">
+          <span data-lang="cs" class="active">Služby</span>
+          <span data-lang="en">Services</span>
+          <span data-lang="de">Leistungen</span>
+          <span data-lang="ru">Услуги</span>
+        </div>
+        <ul class="footer-col-links">
+          <li><a href="#services">
+            <span data-lang="cs" class="active">Kadeřnictví</span>
+            <span data-lang="en">Hairdressing</span>
+            <span data-lang="de">Friseur</span>
+            <span data-lang="ru">Парикмахерская</span>
+          </a></li>
+          <li><a href="#services">
+            <span data-lang="cs" class="active">Manikúra & Pedikúra</span>
+            <span data-lang="en">Manicure & Pedicure</span>
+            <span data-lang="de">Maniküre & Pediküre</span>
+            <span data-lang="ru">Маникюр & Педикюр</span>
+          </a></li>
+          <li><a href="#services">
+            <span data-lang="cs" class="active">Kosmetika</span>
+            <span data-lang="en">Facial Care</span>
+            <span data-lang="de">Kosmetik</span>
+            <span data-lang="ru">Косметология</span>
+          </a></li>
+          <li><a href="#services">
+            <span data-lang="cs" class="active">Řasy & Obočí</span>
+            <span data-lang="en">Lashes & Brows</span>
+            <span data-lang="de">Wimpern & Brauen</span>
+            <span data-lang="ru">Ресницы & Брови</span>
+          </a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Stay Beauty Prague. 
+      <span data-lang="cs" class="active">Všechna práva vyhrazena.</span>
+      <span data-lang="en">All rights reserved.</span>
+      <span data-lang="de">Alle Rechte vorbehalten.</span>
+      <span data-lang="ru">Все права защищены.</span>
+    </p>
+    <div class="lang-switcher">
+      <button class="lang-btn" onclick="setLang('cs')">Česky</button>
+      <button class="lang-btn" onclick="setLang('en')">English</button>
+      <button class="lang-btn" onclick="setLang('de')">Deutsch</button>
+      <button class="lang-btn" onclick="setLang('ru')">Русский</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ─── CURSOR ───
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+function lerpRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(lerpRing);}
+lerpRing();
+
+// ─── LOADER ───
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('fade-out');
+    setTimeout(()=>{document.getElementById('loader').style.display='none';},1200);
+  },2200);
+});
+
+// ─── NAV SCROLL ───
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>60);
+});
+
+// ─── HAMBURGER ───
+let menuOpen=false;
+function toggleMenu(){
+  menuOpen=!menuOpen;
+  document.getElementById('mobileNav').classList.toggle('open',menuOpen);
+  document.getElementById('ham').classList.toggle('open',menuOpen);
+  document.body.style.overflow=menuOpen?'hidden':'';
+}
+
+// ─── LANGUAGE ───
+let currentLang='cs';
+function setLang(lang){
+  currentLang=lang;
+  // update all [data-lang] blocks
+  document.querySelectorAll('[data-lang]').forEach(el=>{
+    el.classList.toggle('active',el.getAttribute('data-lang')===lang);
+  });
+  // update lang buttons
+  document.querySelectorAll('.lang-btn').forEach(btn=>{
+    const t=btn.textContent.trim().toLowerCase().substring(0,2);
+    btn.classList.toggle('active',t===lang||btn.textContent.trim().toLowerCase()===lang||
+      (lang==='cs'&&btn.textContent.includes('esky'))||
+      (lang==='en'&&btn.textContent.includes('ngl'))||
+      (lang==='de'&&btn.textContent.includes('euts'))||
+      (lang==='ru'&&btn.textContent.includes('усс'))
+    );
+  });
+  document.documentElement.lang=lang;
+}
+// init: make cs active
+setLang('cs');
+// fix active on page load (buttons)
+document.querySelectorAll('.lang-btn').forEach(b=>{b.classList.remove('active')});
+document.querySelector('.lang-btn').classList.add('active');
+
+// ─── PARTICLES ───
+const pContainer=document.getElementById('particles');
+for(let i=0;i<22;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const x=Math.random()*100;
+  const dur=6+Math.random()*10;
+  const delay=Math.random()*8;
+  const dx=(Math.random()-0.5)*120+'px';
+  p.style.cssText=`left:${x}%;--dx:${dx};animation-duration:${dur}s;animation-delay:${delay}s;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;opacity:${0.3+Math.random()*0.5}`;
+  pContainer.appendChild(p);
+}
+
+// ─── SCROLL REVEAL ───
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// ─── CARD GLOW (why cards) ───
+function cardGlow(card,e){
+  const r=card.getBoundingClientRect();
+  card.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  card.style.setProperty('--my',(e.clientY-r.top)+'px');
+}
+
+// ─── SERVICE CARD GLOW ───
+function serviceGlow(card,e){
+  const r=card.getBoundingClientRect();
+  const glow=card.querySelector('.service-card-glow');
+  if(glow){
+    glow.style.left=(e.clientX-r.left)+'px';
+    glow.style.top=(e.clientY-r.top)+'px';
+  }
+}
+
+// ─── PARALLAX HERO GRID ───
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  const grid=document.querySelector('.hero-grid');
+  if(grid) grid.style.transform=`translateY(${y*.3}px)`;
+  const heroBg=document.querySelector('.hero-bg');
+  if(heroBg) heroBg.style.transform=`translateY(${y*.15}px)`;
+});
+
+// ─── SMOOTH SCROLL ───
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const target=document.querySelector(a.getAttribute('href'));
+    if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth'});}
+  });
+});
+</script>
+</body>
+</html>
