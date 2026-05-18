@@ -1,1642 +1,1381 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Stay Beauty Prague</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;200;300;400&display=swap" rel="stylesheet">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>STAY BEAUTY PRAGUE - Premium Permanent Makeup & Brow Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
-:root {
-  --gold: #c9a96e;
-  --gold-light: #e8d5a3;
-  --gold-dark: #8b6914;
-  --black: #050505;
-  --dark: #0d0d0d;
-  --dark2: #141414;
-  --dark3: #1c1c1c;
-  --white: #f5f0e8;
-  --white2: #ede7d9;
-  --text: #c8bfb0;
-  --text2: #8a8070;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{
-  background:var(--black);
-  color:var(--text);
-  font-family:'Josefin Sans',sans-serif;
-  font-weight:300;
-  letter-spacing:.05em;
-  overflow-x:hidden;
-  cursor:none;
-}
+  :root {
+    --staybeauty-pink: #ffb6c1; /* Neon Pink Contour Glow */
+    --staybeauty-rose: #f4a7b9; /* Warm Rose Lines / Particles */
+    --staybeauty-nacre: #fff5ee; /* Liquid Nacre Base */
+    --staybeauty-gold: #e1c4a8; /* Pearl Rose-Gold Accent */
+    --staybeauty-dark: #0a0a0f; /* Deep Space Dark */
+    --staybeauty-mid: #12121a; /* Slightly Lighter Dark */
+    --glass-bg: rgba(17, 17, 25, 0.6); /* Glassmorphism Backdrop */
+    --glass-border: rgba(44, 44, 52, 0.7); /* Glassmorphism Border */
+    --diamond-shimmer: rgba(255, 255, 255, 0.7); /* Shimmer accent */
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { overflow-x: hidden; scroll-behavior: smooth; }
+  body {
+    background: var(--staybeauty-dark);
+    color: var(--staybeauty-nacre);
+    font-family: 'Georgia', serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+  #canvas-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+  #canvas-container canvas { display: block; width: 100% !important; height: 100% !important; }
 
-/* CUSTOM CURSOR */
-.cursor{
-  width:8px;height:8px;
-  background:var(--gold);
-  border-radius:50%;
-  position:fixed;top:0;left:0;
-  pointer-events:none;z-index:99999;
-  transform:translate(-50%,-50%);
-  transition:width .2s,height .2s,background .2s;
-}
-.cursor-ring{
-  width:32px;height:32px;
-  border:1px solid var(--gold);
-  border-radius:50%;
-  position:fixed;top:0;left:0;
-  pointer-events:none;z-index:99998;
-  transform:translate(-50%,-50%);
-  transition:all .12s ease;
-  opacity:.6;
-}
-body:has(a:hover) .cursor{width:14px;height:14px;background:var(--gold-light)}
-body:has(a:hover) .cursor-ring{width:44px;height:44px;opacity:.9}
+  /* NAVBAR */
+  #navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.2rem 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid var(--glass-border);
+    transition: all 0.4s ease;
+  }
+  .logo-text {
+    font-size: 1.1rem; letter-spacing: 0.38em; text-transform: uppercase;
+    color: var(--staybeauty-nacre); font-weight: 400;
+    background: linear-gradient(90deg, var(--staybeauty-nacre) 0%, var(--staybeauty-rose) 50%, var(--staybeauty-pink) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .lang-switcher { display: flex; gap: 0.6rem; }
+  .lang-btn {
+    background: none; border: 1px solid var(--glass-border);
+    color: var(--staybeauty-nacre); font-size: 0.72rem; letter-spacing: 0.15em;
+    padding: 0.3rem 0.7rem; cursor: pointer; border-radius: 2px;
+    transition: all 0.3s ease; text-transform: uppercase;
+  }
+  .lang-btn:hover, .lang-btn.active {
+    background: var(--staybeauty-pink); color: var(--staybeauty-dark);
+    border-color: var(--staybeauty-pink);
+  }
 
-/* LOADER / 3D INTRO */
-#loader{
-  position:fixed;inset:0;z-index:9999;
-  background:var(--black);
-  display:flex;align-items:center;justify-content:center;
-  flex-direction:column;
-  perspective:800px;
-}
-.loader-scene{
-  transform-style:preserve-3d;
-  animation:loaderSpin 1.4s ease forwards;
-}
-@keyframes loaderSpin{
-  0%{transform:rotateY(-90deg) rotateX(20deg) scale(.4);opacity:0}
-  60%{transform:rotateY(8deg) rotateX(-4deg) scale(1.05);opacity:1}
-  100%{transform:rotateY(0deg) rotateX(0deg) scale(1);opacity:1}
-}
-.loader-logo{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(2.5rem,8vw,5.5rem);
-  font-weight:300;
-  color:var(--gold);
-  letter-spacing:.25em;
-  line-height:1;
-  text-align:center;
-}
-.loader-sub{
-  font-family:'Josefin Sans',sans-serif;
-  font-size:clamp(.55rem,.9vw,.75rem);
-  letter-spacing:.5em;
-  color:var(--gold-light);
-  opacity:.7;
-  margin-top:.8rem;
-  text-align:center;
-  text-transform:uppercase;
-}
-.loader-bar{
-  width:160px;height:1px;
-  background:var(--dark3);
-  margin-top:2.5rem;
-  overflow:hidden;
-  position:relative;
-}
-.loader-bar::after{
-  content:'';
-  position:absolute;inset:0;left:-100%;
-  background:linear-gradient(90deg,transparent,var(--gold),transparent);
-  animation:barSlide 1.6s ease .4s forwards;
-}
-@keyframes barSlide{
-  0%{left:-100%}100%{left:100%}
-}
-#loader.fade-out{
-  animation:fadeOut .8s ease .3s forwards;
-}
-@keyframes fadeOut{
-  0%{opacity:1;transform:scale(1)}
-  100%{opacity:0;transform:scale(1.04);pointer-events:none}
-}
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+  #hero {
+    height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 2rem;
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.5em; text-transform: uppercase;
+    color: var(--staybeauty-pink); margin-bottom: 1.4rem; opacity: 0;
+    transform: translateY(20px);
+  }
+  .hero-title {
+    font-size: clamp(2.8rem, 7vw, 6.5rem);
+    font-weight: 300; line-height: 1.08;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, var(--staybeauty-nacre) 0%, var(--staybeauty-gold) 45%, var(--staybeauty-pink) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    opacity: 0; transform: translateY(30px);
+  }
+  .hero-subtitle {
+    margin-top: 1.8rem; font-size: clamp(0.9rem, 2vw, 1.15rem);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(204,204,204,0.55); opacity: 0; transform: translateY(20px);
+  }
+  .hero-cta {
+    margin-top: 3rem; display: inline-block;
+    padding: 1rem 3rem; border: 1px solid var(--staybeauty-pink);
+    color: var(--staybeauty-pink); font-size: 0.78rem; letter-spacing: 0.35em;
+    text-transform: uppercase; text-decoration: none;
+    position: relative; overflow: hidden;
+    transition: color 0.4s ease; opacity: 0; transform: translateY(20px);
+  }
+  .hero-cta::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--staybeauty-pink); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease; z-index: -1;
+  }
+  .hero-cta:hover { color: var(--staybeauty-dark); }
+  .hero-cta:hover::before { transform: scaleX(1); }
 
-/* NAV */
-nav{
-  position:fixed;top:0;left:0;right:0;z-index:1000;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:1.5rem 4vw;
-  transition:background .4s,padding .4s,backdrop-filter .4s;
-}
-nav.scrolled{
-  background:rgba(5,5,5,.92);
-  backdrop-filter:blur(18px);
-  padding:1rem 4vw;
-  border-bottom:1px solid rgba(201,169,110,.12);
-}
-.nav-logo{
-  font-family:'Cormorant Garamond',serif;
-  font-size:1.3rem;
-  font-weight:300;
-  color:var(--gold);
-  letter-spacing:.2em;
-  text-decoration:none;
-}
-.nav-links{
-  display:flex;gap:2.5rem;list-style:none;
-  align-items:center;
-}
-.nav-links a{
-  color:var(--text);
-  text-decoration:none;
-  font-size:.68rem;
-  letter-spacing:.25em;
-  text-transform:uppercase;
-  position:relative;
-  transition:color .3s;
-}
-.nav-links a::after{
-  content:'';
-  position:absolute;bottom:-4px;left:0;right:100%;
-  height:1px;background:var(--gold);
-  transition:right .35s ease;
-}
-.nav-links a:hover{color:var(--gold)}
-.nav-links a:hover::after{right:0}
+  /* SCROLL INDICATOR */
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    opacity: 0.5;
+  }
+  .scroll-indicator span {
+    font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--staybeauty-pink);
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--staybeauty-pink), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; transform: scaleY(0.7); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
 
-/* LANG SWITCHER */
-.lang-switcher{
-  display:flex;gap:.5rem;align-items:center;
-}
-.lang-btn{
-  background:none;border:none;
-  color:var(--text2);
-  font-family:'Josefin Sans',sans-serif;
-  font-size:.65rem;letter-spacing:.15em;
-  cursor:none;padding:.3rem .5rem;
-  transition:color .25s;
-  text-transform:uppercase;
-}
-.lang-btn:hover,.lang-btn.active{color:var(--gold)}
-.lang-btn.active{border-bottom:1px solid var(--gold)}
+  /* SERVICES SECTION */
+  #services {
+    min-height: 100vh; padding: 8rem 2rem 4rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .section-label {
+    font-size: 0.65rem; letter-spacing: 0.55em; text-transform: uppercase;
+    color: var(--staybeauty-pink); margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 4.5vw, 3.8rem);
+    font-weight: 300; text-align: center; letter-spacing: 0.06em;
+    background: linear-gradient(135deg, var(--staybeauty-nacre), var(--staybeauty-gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 4rem;
+  }
 
-/* HAMBURGER */
-.hamburger{
-  display:none;flex-direction:column;gap:5px;
-  cursor:none;background:none;border:none;padding:4px;
-}
-.hamburger span{
-  width:24px;height:1px;background:var(--gold);
-  transition:all .3s;display:block;
-}
-.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
-.hamburger.open span:nth-child(2){opacity:0}
-.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+  /* BENTO GRID */
+  #bento-wrapper { width: 100%; max-width: 1200px; overflow: visible; }
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    gap: 1.5rem;
+  }
+  @media (max-width: 900px) {
+    .bento-grid { grid-template-columns: 1fr; }
+  }
+  .bento-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    transform-style: preserve-3d;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+    cursor: default;
+    will-change: transform;
+  }
+  .bento-card:hover {
+    border-color: var(--staybeauty-pink);
+    box-shadow: 0 0 40px rgba(255,182,193,0.12), 0 0 80px rgba(255,182,193,0.05);
+  }
+  .bento-card.featured {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(17,17,25,0.2), rgba(44,44,52,0.1));
+  }
+  .bento-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--staybeauty-pink), transparent);
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .bento-card:hover::before { opacity: 1; }
+  .bento-num {
+    font-size: 0.6rem; letter-spacing: 0.4em; color: var(--staybeauty-pink);
+    margin-bottom: 1.2rem; display: block;
+  }
+  .bento-title {
+    font-size: 1.3rem; font-weight: 300; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--staybeauty-nacre);
+    margin-bottom: 0.8rem;
+  }
+  .bento-desc {
+    font-size: 0.85rem; line-height: 1.8;
+    color: rgba(204,204,204,0.55);
+    filter: blur(6px); transition: filter 0.6s ease;
+  }
+  .bento-card:hover .bento-desc { filter: blur(0); }
+  .bento-price {
+    margin-top: 1.5rem; font-size: 0.7rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--staybeauty-gold);
+  }
+  .bento-tag {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--staybeauty-dark); background: var(--staybeauty-pink); padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+  }
+  .bento-icon {
+    font-size: 2rem; margin-bottom: 1rem; display: block;
+    filter: drop-shadow(0 0 8px rgba(255,182,193,0.5));
+    color: var(--staybeauty-pink);
+  }
+  .bento-icon.makeup::before { content: '💄'; }
+  .bento-icon.lash::before { content: '👁️'; }
+  .bento-icon.brow::before { content: '✍️'; }
+  .bento-icon.skin::before { content: '✨'; }
+  .bento-icon.pmau::before { content: '✒️'; }
+  .bento-icon.advanced::before { content: '🌟'; }
 
-/* MOBILE NAV */
-.mobile-nav{
-  display:none;
-  position:fixed;inset:0;z-index:990;
-  background:rgba(5,5,5,.98);
-  backdrop-filter:blur(20px);
-  flex-direction:column;align-items:center;justify-content:center;
-  gap:2.5rem;
-}
-.mobile-nav.open{display:flex}
-.mobile-nav a{
-  color:var(--gold-light);
-  text-decoration:none;
-  font-family:'Cormorant Garamond',serif;
-  font-size:2.2rem;
-  font-weight:300;
-  letter-spacing:.2em;
-  transition:color .25s,letter-spacing .3s;
-}
-.mobile-nav a:hover{color:var(--gold);letter-spacing:.35em}
-.mobile-lang{display:flex;gap:1rem;margin-top:2rem}
+  /* TICKER */
+  #pulse-ticker {
+    width: 100%; overflow: hidden; padding: 1rem 0;
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    margin: 2rem 0; position: relative; z-index: 2;
+  }
+  .ticker-track {
+    display: flex; gap: 4rem; white-space: nowrap;
+    animation: tickerScroll 20s linear infinite;
+  }
+  .ticker-item {
+    font-size: 0.65rem; letter-spacing: 0.5em; text-transform: uppercase;
+    color: var(--staybeauty-rose); display: flex; align-items: center; gap: 1rem;
+  }
+  .ticker-item::after { content: '◆'; color: var(--staybeauty-pink); font-size: 0.5rem; }
+  @keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
 
-/* HERO */
-#hero{
-  height:100vh;min-height:600px;
-  display:flex;align-items:center;justify-content:center;
-  position:relative;overflow:hidden;
-  background:var(--black);
-}
-.hero-bg{
-  position:absolute;inset:0;
-  background:
-    radial-gradient(ellipse 60% 50% at 80% 30%, rgba(201,169,110,.08) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,169,110,.05) 0%, transparent 60%),
-    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(201,169,110,.04) 0%, transparent 70%);
-  animation:heroBgPulse 8s ease-in-out infinite alternate;
-}
-@keyframes heroBgPulse{
-  0%{opacity:.7}100%{opacity:1}
-}
-.hero-grid{
-  position:absolute;inset:0;
-  background-image:
-    linear-gradient(rgba(201,169,110,.04) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(201,169,110,.04) 1px,transparent 1px);
-  background-size:80px 80px;
-  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);
-}
-.hero-particles{position:absolute;inset:0;overflow:hidden}
-.particle{
-  position:absolute;
-  width:2px;height:2px;
-  background:var(--gold);
-  border-radius:50%;
-  animation:particleDrift linear infinite;
-  opacity:0;
-}
-@keyframes particleDrift{
-  0%{transform:translateY(100vh) translateX(0);opacity:0}
-  10%{opacity:.6}
-  90%{opacity:.3}
-  100%{transform:translateY(-10vh) translateX(var(--dx));opacity:0}
-}
-.hero-content{
-  position:relative;z-index:2;
-  text-align:center;
-  padding:0 2rem;
-  animation:heroReveal 1.2s ease .2s both;
-}
-@keyframes heroReveal{
-  0%{opacity:0;transform:translateY(40px)}
-  100%{opacity:1;transform:translateY(0)}
-}
-.hero-eyebrow{
-  font-size:.65rem;letter-spacing:.6em;
-  color:var(--gold);opacity:.8;
-  margin-bottom:2rem;
-  text-transform:uppercase;
-}
-.hero-title{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(3rem,9vw,8rem);
-  font-weight:300;
-  line-height:.95;
-  color:var(--white);
-  margin-bottom:2.5rem;
-}
-.hero-title em{
-  font-style:italic;
-  background:linear-gradient(135deg,var(--gold),var(--gold-light),var(--gold));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
-}
-.hero-subtitle{
-  font-size:clamp(.7rem,.9vw,.85rem);
-  letter-spacing:.35em;
-  color:var(--text2);
-  margin-bottom:3.5rem;
-  text-transform:uppercase;
-}
-.hero-cta{
-  display:inline-flex;align-items:center;gap:.8rem;
-  color:var(--gold);
-  border:1px solid rgba(201,169,110,.4);
-  padding:.9rem 2.5rem;
-  font-size:.7rem;letter-spacing:.35em;
-  text-transform:uppercase;
-  text-decoration:none;
-  transition:background .35s,border-color .35s,gap .35s;
-  position:relative;overflow:hidden;
-}
-.hero-cta::before{
-  content:'';
-  position:absolute;inset:0;
-  background:var(--gold);
-  transform:translateX(-101%);
-  transition:transform .4s cubic-bezier(.77,0,.175,1);
-  z-index:-1;
-}
-.hero-cta:hover{color:var(--black);border-color:var(--gold);gap:1.4rem}
-.hero-cta:hover::before{transform:translateX(0)}
-.hero-scroll{
-  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
-  display:flex;flex-direction:column;align-items:center;gap:.5rem;
-  animation:scrollBounce 2s ease infinite;
-}
-@keyframes scrollBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
-.hero-scroll span{font-size:.55rem;letter-spacing:.4em;color:var(--text2);text-transform:uppercase}
-.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--gold),transparent)}
+  /* DIAGONAL PARTICLE CANVAS */
+  #diag-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0; pointer-events: none;
+    opacity: 0; transition: opacity 0.8s ease;
+  }
+  #diag-canvas.visible { opacity: 1; }
 
-/* SECTION BASE */
-section{
-  padding:clamp(5rem,10vw,9rem) clamp(1.5rem,6vw,8rem);
-  position:relative;overflow:hidden;
-}
-.section-label{
-  font-size:.6rem;letter-spacing:.55em;
-  color:var(--gold);opacity:.7;
-  text-transform:uppercase;
-  margin-bottom:1.5rem;
-  display:flex;align-items:center;gap:1rem;
-}
-.section-label::before{
-  content:'';flex:0 0 40px;height:1px;background:var(--gold);opacity:.5;
-}
-.section-title{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(2.5rem,5vw,4.5rem);
-  font-weight:300;
-  line-height:1.05;
-  color:var(--white);
-  margin-bottom:1.5rem;
-}
-.section-title em{font-style:italic;color:var(--gold)}
-.section-body{
-  font-size:.85rem;line-height:1.9;
-  color:var(--text2);
-  max-width:52ch;
-}
+  /* ABOUT SECTION */
+  #about {
+    padding: 8rem 2rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; max-width: 1100px; width: 100%;
+    align-items: center;
+  }
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .bento-card.featured { grid-column: span 1; }
+  }
+  .about-text h2 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 300; line-height: 1.2; letter-spacing: 0.06em;
+    background: linear-gradient(135deg, var(--staybeauty-nacre), var(--staybeauty-gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 1.5rem;
+  }
+  .about-text p {
+    font-size: 0.9rem; line-height: 2; color: rgba(204,204,204,0.6);
+    margin-bottom: 1rem;
+  }
 
-/* ABOUT / PARALLAX */
-#about{background:var(--dark)}
-.about-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:5rem;
-  align-items:center;
-}
-.about-visual{
-  position:relative;
-  height:460px;
-}
-.about-box{
-  position:absolute;
-  border:1px solid rgba(201,169,110,.2);
-}
-.about-box-1{
-  inset:0 20% 20% 0;
-  background:linear-gradient(135deg,var(--dark2),var(--dark3));
-  overflow:hidden;
-}
-.about-box-1::after{
-  content:'✦';
-  position:absolute;
-  font-size:12rem;
-  color:rgba(201,169,110,.04);
-  top:50%;left:50%;
-  transform:translate(-50%,-50%);
-}
-.about-box-2{
-  bottom:0;right:0;
-  width:55%;height:55%;
-  background:linear-gradient(135deg,rgba(201,169,110,.08),rgba(201,169,110,.02));
-  display:flex;align-items:center;justify-content:center;
-  flex-direction:column;gap:.5rem;
-}
-.about-stat{
-  font-family:'Cormorant Garamond',serif;
-  font-size:3.5rem;font-weight:300;
-  color:var(--gold);line-height:1;
-}
-.about-stat-label{
-  font-size:.6rem;letter-spacing:.35em;color:var(--text2);text-transform:uppercase;
-}
-.about-gold-line{
-  width:80px;height:1px;background:var(--gold);
-  margin:2rem 0;opacity:.4;
-}
+  /* SPECIALISTS SECTION */
+  #specialists {
+    padding: 8rem 2rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .specialists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem; max-width: 1200px; width: 100%; margin-top: 3rem;
+  }
+  .specialist-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px; padding: 2.5rem;
+    position: relative; overflow: hidden;
+    transition: all 0.4s ease;
+  }
+  .specialist-card:hover {
+    border-color: var(--staybeauty-pink);
+    box-shadow: 0 0 60px rgba(255,182,193,0.1);
+    transform: translateY(-4px);
+  }
+  .specialist-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--staybeauty-pink), var(--staybeauty-rose));
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 0 30px rgba(255,182,193,0.3);
+  }
+  .specialist-name {
+    font-size: 1.1rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--staybeauty-nacre); margin-bottom: 0.4rem;
+  }
+  .specialist-role {
+    font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--staybeauty-pink); margin-bottom: 1.2rem;
+  }
+  .specialist-bio {
+    font-size: 0.82rem; line-height: 1.9;
+    color: rgba(204,204,204,0.55);
+  }
+  .specialist-skills {
+    margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .skill-tag {
+    font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+    border: 1px solid var(--glass-border); color: var(--staybeauty-pink);
+    padding: 0.25rem 0.6rem; border-radius: 2px;
+  }
 
-/* WHY US — ADVANTAGES */
-#why{background:var(--black)}
-.why-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:2px;
-  margin-top:4rem;
-}
-.why-card{
-  padding:3rem 2.5rem;
-  background:var(--dark2);
-  position:relative;overflow:hidden;
-  transition:background .35s;
-  cursor:none;
-}
-.why-card::before{
-  content:'';
-  position:absolute;
-  top:0;left:0;right:0;
-  height:2px;
-  background:linear-gradient(90deg,transparent,var(--gold),transparent);
-  transform:scaleX(0);
-  transition:transform .5s ease;
-}
-.why-card::after{
-  content:'';
-  position:absolute;inset:0;
-  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(201,169,110,.06),transparent 60%);
-  opacity:0;transition:opacity .35s;
-}
-.why-card:hover{background:var(--dark3)}
-.why-card:hover::before{transform:scaleX(1)}
-.why-card:hover::after{opacity:1}
-.why-icon{
-  font-size:2rem;margin-bottom:1.5rem;
-  display:block;
-  filter:drop-shadow(0 0 12px rgba(201,169,110,.4));
-}
-.why-title{
-  font-family:'Cormorant Garamond',serif;
-  font-size:1.6rem;font-weight:300;
-  color:var(--white);margin-bottom:.8rem;
-}
-.why-text{font-size:.78rem;line-height:1.85;color:var(--text2)}
+  /* MAP SECTION */
+  #location {
+    padding: 8rem 2rem; display: flex; flex-direction: column; align-items: center;
+  }
+  .map-wrapper {
+    width: 100%; max-width: 1000px; margin-top: 3rem;
+    position: relative; border: 1px solid var(--glass-border);
+    overflow: hidden; border-radius: 4px;
+  }
+  .map-wrapper iframe {
+    width: 100%; height: 480px; display: block; border: none;
+    filter: invert(90%) hue-rotate(180deg) saturate(0.8) brightness(0.85); /* Dark mode filter */
+  }
+  .map-overlay-info {
+    position: absolute; top: 1.5rem; left: 1.5rem;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    padding: 1.5rem; max-width: 260px; border-radius: 4px;
+  }
+  .map-overlay-info h3 {
+    font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--staybeauty-pink); margin-bottom: 0.6rem;
+  }
+  .map-overlay-info p {
+    font-size: 0.8rem; line-height: 1.8;
+    color: rgba(204,204,204,0.7);
+  }
+  .map-overlay-info .address-line {
+    margin-top: 0.8rem; font-size: 0.72rem; letter-spacing: 0.15em;
+    color: var(--staybeauty-gold);
+  }
 
-/* SERVICES */
-#services{background:var(--dark)}
-.services-intro{
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:4rem;align-items:end;
-  margin-bottom:5rem;
-}
-.services-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-  gap:2rem;
-}
-.service-card{
-  background:var(--dark2);
-  border:1px solid rgba(201,169,110,.08);
-  padding:2.5rem;
-  position:relative;overflow:hidden;
-  transition:transform .4s ease,border-color .4s,box-shadow .4s;
-  cursor:none;
-}
-.service-card-glow{
-  position:absolute;
-  width:200px;height:200px;
-  border-radius:50%;
-  background:radial-gradient(circle,rgba(201,169,110,.12),transparent 70%);
-  pointer-events:none;
-  transform:translate(-50%,-50%);
-  top:var(--gy,50%);left:var(--gx,50%);
-  transition:opacity .3s;opacity:0;
-}
-.service-card:hover{
-  transform:translateY(-6px);
-  border-color:rgba(201,169,110,.25);
-  box-shadow:0 20px 60px rgba(0,0,0,.5);
-}
-.service-card:hover .service-card-glow{opacity:1}
-.service-num{
-  font-family:'Cormorant Garamond',serif;
-  font-size:4rem;font-weight:300;
-  color:rgba(201,169,110,.12);
-  line-height:1;
-  margin-bottom:1rem;
-}
-.service-icon{font-size:1.8rem;margin-bottom:1.2rem;display:block}
-.service-name{
-  font-family:'Cormorant Garamond',serif;
-  font-size:1.7rem;font-weight:300;
-  color:var(--white);
-  margin-bottom:.8rem;
-}
-.service-desc{font-size:.78rem;line-height:1.85;color:var(--text2);margin-bottom:1.5rem}
-.service-price{
-  font-size:.65rem;letter-spacing:.3em;color:var(--gold);
-  border-top:1px solid rgba(201,169,110,.15);
-  padding-top:1rem;text-transform:uppercase;
-}
-.service-tag{
-  display:inline-block;
-  font-size:.55rem;letter-spacing:.25em;
-  color:var(--black);background:var(--gold);
-  padding:.25rem .7rem;
-  text-transform:uppercase;
-  margin-bottom:1.5rem;
-}
+  /* CONTACT / FOOTER */
+  #contact {
+    padding: 6rem 2rem 2rem;
+    display: flex; flex-direction: column; align-items: center;
+    border-top: 1px solid var(--glass-border);
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 3rem; max-width: 1000px; width: 100%;
+    margin: 3rem 0;
+  }
+  .contact-col h4 {
+    font-size: 0.65rem; letter-spacing: 0.45em; text-transform: uppercase;
+    color: var(--staybeauty-pink); margin-bottom: 1.2rem;
+  }
+  .contact-col p, .contact-col a {
+    font-size: 0.82rem; line-height: 2.1;
+    color: rgba(204,204,204,0.55); text-decoration: none;
+    display: block; transition: color 0.3s ease;
+  }
+  .contact-col a:hover { color: var(--staybeauty-pink); }
+  .footer-bottom {
+    width: 100%; max-width: 1000px;
+    padding-top: 2rem;
+    border-top: 1px solid var(--glass-border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-copy {
+    font-size: 0.62rem; letter-spacing: 0.25em;
+    color: rgba(204,204,204,0.3); text-transform: uppercase;
+  }
+  .footer-logo {
+    font-size: 0.75rem; letter-spacing: 0.4em; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--staybeauty-rose), var(--staybeauty-pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
 
-/* GALLERY STRIP */
-#gallery{
-  padding:0;
-  background:var(--black);
-  overflow:hidden;
-}
-.gallery-track{
-  display:flex;
-  animation:galleryScroll 30s linear infinite;
-  width:max-content;
-}
-.gallery-track:hover{animation-play-state:paused}
-@keyframes galleryScroll{
-  0%{transform:translateX(0)}
-  100%{transform:translateX(-50%)}
-}
-.gallery-item{
-  width:280px;height:360px;
-  flex-shrink:0;
-  margin-right:2px;
-  background:var(--dark2);
-  position:relative;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-}
-.gallery-item-inner{
-  width:100%;height:100%;
-  display:flex;align-items:center;justify-content:center;
-  flex-direction:column;gap:.5rem;
-  background:linear-gradient(135deg,var(--dark3),var(--dark2));
-  transition:transform .6s ease;
-}
-.gallery-item:hover .gallery-item-inner{transform:scale(1.04)}
-.gallery-emoji{font-size:3rem;filter:grayscale(.3)}
-.gallery-label{font-size:.6rem;letter-spacing:.3em;color:var(--text2);text-transform:uppercase}
+  /* DIVIDER */
+  .luxury-divider {
+    width: 100%; max-width: 600px;
+    height: 1px; margin: 0 auto;
+    background: linear-gradient(90deg, transparent, var(--staybeauty-rose), var(--staybeauty-pink), var(--staybeauty-rose), transparent);
+    opacity: 0.4;
+  }
 
-/* BOOKING CTA */
-#booking{
-  background:var(--dark2);
-  text-align:center;
-  padding:8rem clamp(1.5rem,6vw,8rem);
-  position:relative;overflow:hidden;
-}
-.booking-glow{
-  position:absolute;inset:0;
-  background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(201,169,110,.06),transparent);
-}
-.booking-title{
-  font-family:'Cormorant Garamond',serif;
-  font-size:clamp(2.5rem,6vw,5rem);
-  font-weight:300;
-  color:var(--white);
-  margin-bottom:1.5rem;
-  position:relative;z-index:1;
-}
-.booking-sub{
-  font-size:.82rem;letter-spacing:.15em;
-  color:var(--text2);
-  margin-bottom:3rem;
-  position:relative;z-index:1;
-}
-.btn-gold{
-  display:inline-flex;align-items:center;gap:.7rem;
-  background:var(--gold);
-  color:var(--black);
-  padding:1rem 3rem;
-  font-family:'Josefin Sans',sans-serif;
-  font-size:.7rem;letter-spacing:.35em;
-  text-transform:uppercase;text-decoration:none;
-  transition:background .3s,box-shadow .3s,gap .3s;
-  position:relative;z-index:1;
-}
-.btn-gold:hover{
-  background:var(--gold-light);
-  box-shadow:0 0 40px rgba(201,169,110,.35);
-  gap:1.2rem;
-}
-.btn-outline{
-  display:inline-flex;align-items:center;gap:.7rem;
-  border:1px solid var(--gold);
-  color:var(--gold);
-  padding:.9rem 2.5rem;
-  font-family:'Josefin Sans',sans-serif;
-  font-size:.7rem;letter-spacing:.35em;
-  text-transform:uppercase;text-decoration:none;
-  margin-left:1rem;
-  transition:background .3s,color .3s,gap .3s;
-  position:relative;z-index:1;
-}
-.btn-outline:hover{background:rgba(201,169,110,.1);gap:1.2rem}
+  /* SMOOTH REVEAL ANIMATIONS */
+  .reveal-up {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal-up.visible {
+    opacity: 1; transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
 
-/* CONTACT + MAP */
-#contact{background:var(--black)}
-.contact-grid{
-  display:grid;
-  grid-template-columns:1fr 1.5fr;
-  gap:4rem;
-  align-items:start;
-}
-.contact-info{display:flex;flex-direction:column;gap:2.5rem}
-.contact-item{display:flex;flex-direction:column;gap:.5rem}
-.contact-item-label{
-  font-size:.6rem;letter-spacing:.4em;color:var(--gold);
-  text-transform:uppercase;opacity:.7;
-}
-.contact-item-value{
-  font-family:'Cormorant Garamond',serif;
-  font-size:1.2rem;font-weight:300;color:var(--white);
-}
-.contact-item-value a{color:inherit;text-decoration:none;transition:color .25s}
-.contact-item-value a:hover{color:var(--gold)}
-.hours-grid{display:flex;flex-direction:column;gap:.4rem}
-.hours-row{
-  display:flex;justify-content:space-between;
-  font-size:.75rem;color:var(--text2);
-  padding:.3rem 0;
-  border-bottom:1px solid rgba(201,169,110,.06);
-}
-.hours-row:last-child{border-bottom:none}
-.hours-time{color:var(--gold-light)}
-.map-container{
-  width:100%;
-  height:420px;
-  border:1px solid rgba(201,169,110,.15);
-  position:relative;overflow:hidden;
-}
-.map-container iframe{
-  width:100%;height:100%;border:none;
-  filter:grayscale(80%) invert(90%) contrast(90%) hue-rotate(180deg) saturate(0.5);
-  transition:filter .5s;
-}
-.map-container:hover iframe{filter:grayscale(40%) invert(85%) contrast(92%) hue-rotate(180deg) saturate(0.7)}
-
-/* FOOTER */
-footer{
-  background:var(--dark);
-  padding:4rem clamp(1.5rem,6vw,8rem) 2.5rem;
-  border-top:1px solid rgba(201,169,110,.08);
-}
-.footer-top{
-  display:flex;justify-content:space-between;align-items:flex-start;
-  margin-bottom:3rem;gap:3rem;flex-wrap:wrap;
-}
-.footer-logo{
-  font-family:'Cormorant Garamond',serif;
-  font-size:1.8rem;font-weight:300;color:var(--gold);
-  letter-spacing:.2em;
-}
-.footer-logo-sub{
-  font-size:.55rem;letter-spacing:.5em;color:var(--text2);
-  text-transform:uppercase;margin-top:.3rem;
-}
-.footer-links{
-  display:flex;gap:3rem;flex-wrap:wrap;
-}
-.footer-col-title{
-  font-size:.6rem;letter-spacing:.4em;color:var(--gold);
-  text-transform:uppercase;margin-bottom:1.2rem;opacity:.7;
-}
-.footer-col-links{
-  list-style:none;display:flex;flex-direction:column;gap:.8rem;
-}
-.footer-col-links a{
-  font-size:.73rem;color:var(--text2);text-decoration:none;
-  transition:color .25s;letter-spacing:.08em;
-}
-.footer-col-links a:hover{color:var(--gold)}
-.footer-bottom{
-  border-top:1px solid rgba(201,169,110,.06);
-  padding-top:2rem;
-  display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:1rem;
-}
-.footer-copy{font-size:.65rem;color:var(--text2);letter-spacing:.1em}
-
-/* DIVIDERS */
-.divider{
-  width:100%;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(201,169,110,.2),transparent);
-  margin:0;
-}
-.section-ornament{
-  display:flex;align-items:center;gap:1rem;
-  justify-content:center;margin:2rem 0 3rem;
-  color:rgba(201,169,110,.3);font-size:.75rem;
-  letter-spacing:.5em;
-}
-.section-ornament::before,.section-ornament::after{
-  content:'';flex:1;max-width:80px;height:1px;
-  background:rgba(201,169,110,.2);
-}
-
-/* SCROLL REVEAL */
-.reveal{
-  opacity:0;transform:translateY(40px);
-  transition:opacity .8s ease,transform .8s ease;
-}
-.reveal.visible{opacity:1;transform:translateY(0)}
-.reveal-delay-1{transition-delay:.1s}
-.reveal-delay-2{transition-delay:.2s}
-.reveal-delay-3{transition-delay:.3s}
-.reveal-delay-4{transition-delay:.4s}
-
-/* LANG HIDDEN */
-[data-lang]{display:none}
-[data-lang].active{display:block}
-[data-lang-inline]{display:none}
-[data-lang-inline].active{display:inline}
-
-/* RESPONSIVE */
-@media(max-width:900px){
-  .about-grid,.services-intro,.contact-grid{grid-template-columns:1fr}
-  .about-visual{height:280px}
-  .footer-links{gap:2rem}
-}
-@media(max-width:680px){
-  .nav-links{display:none}
-  .hamburger{display:flex}
-  .lang-switcher{gap:.3rem}
-  .hero-title{font-size:clamp(2.5rem,12vw,5rem)}
-  .about-grid{gap:2.5rem}
-  .services-intro{gap:2rem;margin-bottom:3rem}
-  .footer-top{flex-direction:column}
-  .footer-bottom{flex-direction:column;text-align:center}
-  section{padding:4rem 1.5rem}
-}
-@media(hover:none){
-  .cursor,.cursor-ring{display:none}
-  *{cursor:auto!important}
-}
+  /* LOADING SCREEN */
+  #loading {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--staybeauty-dark);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 0.8s ease;
+  }
+  .loading-logo {
+    font-size: 0.8rem; letter-spacing: 0.6em; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--staybeauty-rose), var(--staybeauty-pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 2.5rem;
+  }
+  .loading-bar-outer {
+    width: 200px; height: 1px;
+    background: rgba(204,204,204,0.1); position: relative;
+  }
+  .loading-bar-inner {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--staybeauty-rose), var(--staybeauty-pink));
+    transition: width 0.1s linear;
+  }
+  .loading-percent {
+    margin-top: 1rem; font-size: 0.6rem; letter-spacing: 0.4em;
+    color: rgba(204,204,204,0.3);
+  }
 </style>
 </head>
 <body>
 
-<!-- CURSOR -->
-<div class="cursor" id="cur"></div>
-<div class="cursor-ring" id="curRing"></div>
-
-<!-- LOADER -->
-<div id="loader">
-  <div class="loader-scene">
-    <div class="loader-logo">Stay<br><em style="font-style:italic;color:#e8d5a3">Beauty</em></div>
-    <div class="loader-sub">Prague · Salon & Beauty Studio</div>
-    <div class="loader-bar"></div>
+<!-- LOADING SCREEN -->
+<div id="loading">
+  <div class="loading-logo" data-i18n="logo">STAY BEAUTY PRAGUE</div>
+  <div class="loading-bar-outer">
+    <div class="loading-bar-inner" id="loading-bar"></div>
   </div>
+  <div class="loading-percent" id="loading-percent">0%</div>
 </div>
 
-<!-- NAV -->
-<nav id="nav">
-  <a href="#hero" class="nav-logo">SB·Prague</a>
-  <ul class="nav-links">
-    <li><a href="#about" data-nav="about">
-      <span data-lang="cs" class="active">O nás</span>
-      <span data-lang="en">About</span>
-      <span data-lang="de">Über uns</span>
-      <span data-lang="ru">О нас</span>
-    </a></li>
-    <li><a href="#why" data-nav="why">
-      <span data-lang="cs" class="active">Výhody</span>
-      <span data-lang="en">Why Us</span>
-      <span data-lang="de">Vorteile</span>
-      <span data-lang="ru">Преимущества</span>
-    </a></li>
-    <li><a href="#services" data-nav="services">
-      <span data-lang="cs" class="active">Služby</span>
-      <span data-lang="en">Services</span>
-      <span data-lang="de">Leistungen</span>
-      <span data-lang="ru">Услуги</span>
-    </a></li>
-    <li><a href="#contact" data-nav="contact">
-      <span data-lang="cs" class="active">Kontakt</span>
-      <span data-lang="en">Contact</span>
-      <span data-lang="de">Kontakt</span>
-      <span data-lang="ru">Контакт</span>
-    </a></li>
-  </ul>
+<!-- WEBGL CANVAS CONTAINER -->
+<div id="canvas-container"></div>
+
+<!-- DIAGONAL PARTICLE CANVAS -->
+<canvas id="diag-canvas"></canvas>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="logo-text" data-i18n="logo">STAY BEAUTY PRAGUE</div>
   <div class="lang-switcher">
-    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
-    <button class="lang-btn" onclick="setLang('en')">EN</button>
-    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('cz')">CZ</button>
     <button class="lang-btn" onclick="setLang('ru')">RU</button>
   </div>
-  <button class="hamburger" id="ham" onclick="toggleMenu()">
-    <span></span><span></span><span></span>
-  </button>
 </nav>
 
-<!-- MOBILE NAV -->
-<div class="mobile-nav" id="mobileNav">
-  <a href="#about" onclick="toggleMenu()">
-    <span data-lang="cs" class="active">O nás</span>
-    <span data-lang="en">About</span>
-    <span data-lang="de">Über uns</span>
-    <span data-lang="ru">О нас</span>
-  </a>
-  <a href="#why" onclick="toggleMenu()">
-    <span data-lang="cs" class="active">Výhody</span>
-    <span data-lang="en">Why Us</span>
-    <span data-lang="de">Vorteile</span>
-    <span data-lang="ru">Преимущества</span>
-  </a>
-  <a href="#services" onclick="toggleMenu()">
-    <span data-lang="cs" class="active">Služby</span>
-    <span data-lang="en">Services</span>
-    <span data-lang="de">Leistungen</span>
-    <span data-lang="ru">Услуги</span>
-  </a>
-  <a href="#contact" onclick="toggleMenu()">
-    <span data-lang="cs" class="active">Kontakt</span>
-    <span data-lang="en">Contact</span>
-    <span data-lang="de">Kontakt</span>
-    <span data-lang="ru">Контакт</span>
-  </a>
-  <div class="mobile-lang">
-    <button class="lang-btn" onclick="setLang('cs');toggleMenu()">CS</button>
-    <button class="lang-btn" onclick="setLang('en');toggleMenu()">EN</button>
-    <button class="lang-btn" onclick="setLang('de');toggleMenu()">DE</button>
-    <button class="lang-btn" onclick="setLang('ru');toggleMenu()">RU</button>
+<!-- TICKER -->
+<div id="pulse-ticker">
+  <div class="ticker-track" id="ticker-track">
+    <span class="ticker-item">POWDER BROWS</span>
+    <span class="ticker-item">LASH LAMINATION</span>
+    <span class="ticker-item">GLOW SKIN</span>
+    <span class="ticker-item">STAY BEAUTY PRAGUE</span>
+    <span class="ticker-item">MICROBLADING</span>
+    <span class="ticker-item">BROW HENNA</span>
+    <span class="ticker-item">ADVANCED FACIALS</span>
+    <span class="ticker-item">PERMANENT MAKEUP</span>
+    <span class="ticker-item">POWDER BROWS</span>
+    <span class="ticker-item">LASH LAMINATION</span>
+    <span class="ticker-item">GLOW SKIN</span>
+    <span class="ticker-item">STAY BEAUTY PRAGUE</span>
+    <span class="ticker-item">MICROBLADING</span>
+    <span class="ticker-item">BROW HENNA</span>
+    <span class="ticker-item">ADVANCED FACIALS</span>
+    <span class="ticker-item">PERMANENT MAKEUP</span>
   </div>
 </div>
 
 <!-- HERO -->
 <section id="hero">
-  <div class="hero-bg"></div>
-  <div class="hero-grid"></div>
-  <div class="hero-particles" id="particles"></div>
-  <div class="hero-content">
-    <p class="hero-eyebrow">
-      <span data-lang="cs" class="active">Praha · Exkluzivní salon krásy</span>
-      <span data-lang="en">Prague · Exclusive Beauty Salon</span>
-      <span data-lang="de">Prag · Exklusiver Beautysalon</span>
-      <span data-lang="ru">Прага · Эксклюзивный салон красоты</span>
-    </p>
-    <h1 class="hero-title">
-      <span data-lang="cs" class="active">Stay<br><em>Beauty</em></span>
-      <span data-lang="en">Stay<br><em>Beauty</em></span>
-      <span data-lang="de">Stay<br><em>Beauty</em></span>
-      <span data-lang="ru">Stay<br><em>Beauty</em></span>
-    </h1>
-    <p class="hero-subtitle">
-      <span data-lang="cs" class="active">Vaše krása je naše vášeň</span>
-      <span data-lang="en">Your beauty is our passion</span>
-      <span data-lang="de">Ihre Schönheit ist unsere Leidenschaft</span>
-      <span data-lang="ru">Ваша красота — наша страсть</span>
-    </p>
-    <a href="#services" class="hero-cta">
-      <span data-lang="cs" class="active">Prozkoumat služby →</span>
-      <span data-lang="en">Explore Services →</span>
-      <span data-lang="de">Leistungen entdecken →</span>
-      <span data-lang="ru">Смотреть услуги →</span>
-    </a>
-  </div>
-  <div class="hero-scroll">
-    <span>scroll</span>
+  <div class="hero-eyebrow" data-i18n="hero_eyebrow">Premium Permanent Makeup & Brow Studio Prague</div>
+  <h1 class="hero-title" id="hero-title">STAY BEAUTY</h1>
+  <p class="hero-subtitle" data-i18n="hero_subtitle">Rybná 716/24, Old Town — Prague 1 — Est. 2020</p>
+  <a href="#services" class="hero-cta" data-i18n="hero_cta">Discover Your Beauty</a>
+  <div class="scroll-indicator">
+    <span data-i18n="scroll">Scroll</span>
     <div class="scroll-line"></div>
   </div>
 </section>
 
-<!-- ABOUT -->
+<!-- ABOUT SECTION -->
 <section id="about">
   <div class="about-grid">
-    <div class="about-visual reveal">
-      <div class="about-box about-box-1">
-        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;">
-          <span style="font-size:4rem">💄</span>
-          <span style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold);letter-spacing:.2em;opacity:.8">Stay Beauty</span>
-        </div>
-      </div>
-      <div class="about-box about-box-2">
-        <div class="about-stat">5★</div>
-        <div class="about-stat-label">
-          <span data-lang="cs" class="active">Hodnocení klientů</span>
-          <span data-lang="en">Client Rating</span>
-          <span data-lang="de">Kundenbewertung</span>
-          <span data-lang="ru">Рейтинг клиентов</span>
-        </div>
-      </div>
+    <div class="about-text">
+      <h2 data-i18n="about_title">The Art of Lasting\nElegance</h2>
+      <p data-i18n="about_p1">STAY BEAUTY PRAGUE, nestled in the heart of the Old Town, redefines permanent makeup and brow artistry. We specialize in creating sophisticated, long-lasting beauty enhancements that harmonize with your natural features, embodying timeless style and confidence.</p>
+      <p data-i18n="about_p2">Our ethos is centered on meticulous technique, premium artistry, and personalized care. Each procedure is a testament to our commitment to preserving beauty and empowering individuality, ensuring you wake up looking and feeling your absolute best.</p>
     </div>
-    <div>
-      <p class="section-label reveal">
-        <span data-lang="cs" class="active">Příběh salonu</span>
-        <span data-lang="en">Our Story</span>
-        <span data-lang="de">Unsere Geschichte</span>
-        <span data-lang="ru">Наша история</span>
-      </p>
-      <h2 class="section-title reveal reveal-delay-1">
-        <span data-lang="cs" class="active">Krása<br>bez <em>kompromisů</em></span>
-        <span data-lang="en">Beauty<br>without <em>compromise</em></span>
-        <span data-lang="de">Schönheit<br>ohne <em>Kompromisse</em></span>
-        <span data-lang="ru">Красота<br>без <em>компромиссов</em></span>
-      </h2>
-      <div class="about-gold-line"></div>
-      <p class="section-body reveal reveal-delay-2">
-        <span data-lang="cs" class="active">Stay Beauty Prague je exkluzivní salon krásy v srdci Prahy, kde se setkává tradiční řemeslná zručnost s moderními trendy. Nabízíme komplexní péči o vlasy, nehty, obličej i tělo — vše na jednom místě, s přístupem šitým na míru každé klientce.</span>
-        <span data-lang="en">Stay Beauty Prague is an exclusive beauty salon in the heart of Prague, where traditional craftsmanship meets modern trends. We offer comprehensive hair, nail, face and body care — all in one place, with a personalized approach tailored to every client.</span>
-        <span data-lang="de">Stay Beauty Prague ist ein exklusiver Beautysalon im Herzen Prags, wo traditionelles Handwerk auf moderne Trends trifft. Wir bieten umfassende Haar-, Nagel-, Gesichts- und Körperpflege — alles an einem Ort, mit einem individuell angepassten Ansatz für jede Kundin.</span>
-        <span data-lang="ru">Stay Beauty Prague — эксклюзивный салон красоты в самом сердце Праги, где традиционное мастерство встречается с современными трендами. Мы предлагаем комплексный уход за волосами, ногтями, лицом и телом — всё в одном месте, с индивидуальным подходом к каждой клиентке.</span>
-      </p>
-      <div style="margin-top:2.5rem;display:flex;gap:3rem;flex-wrap:wrap" class="reveal reveal-delay-3">
-        <div>
-          <div class="about-stat" style="font-size:2.5rem">100+</div>
-          <div class="about-stat-label">
-            <span data-lang="cs" class="active">Spokojených klientek</span>
-            <span data-lang="en">Happy Clients</span>
-            <span data-lang="de">Zufriedene Kundinnen</span>
-            <span data-lang="ru">Довольных клиентов</span>
-          </div>
-        </div>
-        <div>
-          <div class="about-stat" style="font-size:2.5rem">15+</div>
-          <div class="about-stat-label">
-            <span data-lang="cs" class="active">Služeb v nabídce</span>
-            <span data-lang="en">Services Offered</span>
-            <span data-lang="de">Angebotene Leistungen</span>
-            <span data-lang="ru">Предлагаемых услуг</span>
-          </div>
-        </div>
-        <div>
-          <div class="about-stat" style="font-size:2.5rem">4</div>
-          <div class="about-stat-label">
-            <span data-lang="cs" class="active">Jazyky</span>
-            <span data-lang="en">Languages</span>
-            <span data-lang="de">Sprachen</span>
-            <span data-lang="ru">Языка</span>
-          </div>
-        </div>
+    <div class="about-visual">
+      <div class="about-rings">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="ring-center"></div>
       </div>
     </div>
   </div>
 </section>
 
-<div class="divider"></div>
-
-<!-- WHY US -->
-<section id="why">
-  <div style="text-align:center;margin-bottom:1rem">
-    <p class="section-label reveal" style="justify-content:center">
-      <span data-lang="cs" class="active">Proč si vybrat nás</span>
-      <span data-lang="en">Why Choose Us</span>
-      <span data-lang="de">Warum wir</span>
-      <span data-lang="ru">Почему мы</span>
-    </p>
-    <h2 class="section-title reveal" style="text-align:center">
-      <span data-lang="cs" class="active">Naše <em>přednosti</em></span>
-      <span data-lang="en">Our <em>advantages</em></span>
-      <span data-lang="de">Unsere <em>Vorteile</em></span>
-      <span data-lang="ru">Наши <em>преимущества</em></span>
-    </h2>
-  </div>
-  <div class="section-ornament">✦</div>
-  <div class="why-grid">
-    <div class="why-card reveal" onmousemove="cardGlow(this,event)">
-      <span class="why-icon">👑</span>
-      <h3 class="why-title">
-        <span data-lang="cs" class="active">Prémiová kvalita</span>
-        <span data-lang="en">Premium Quality</span>
-        <span data-lang="de">Premium Qualität</span>
-        <span data-lang="ru">Премиум качество</span>
-      </h3>
-      <p class="why-text">
-        <span data-lang="cs" class="active">Používáme výhradně profesionální produkty od certifikovaných výrobců, které zaručují bezpečnost a skvělé výsledky.</span>
-        <span data-lang="en">We use only professional products from certified manufacturers, guaranteeing safety and excellent results.</span>
-        <span data-lang="de">Wir verwenden ausschließlich professionelle Produkte zertifizierter Hersteller — für Sicherheit und hervorragende Ergebnisse.</span>
-        <span data-lang="ru">Мы используем исключительно профессиональные продукты от сертифицированных производителей, гарантирующие безопасность и отличные результаты.</span>
-      </p>
-    </div>
-    <div class="why-card reveal reveal-delay-1" onmousemove="cardGlow(this,event)">
-      <span class="why-icon">🌍</span>
-      <h3 class="why-title">
-        <span data-lang="cs" class="active">4 jazyky</span>
-        <span data-lang="en">4 Languages</span>
-        <span data-lang="de">4 Sprachen</span>
-        <span data-lang="ru">4 языка</span>
-      </h3>
-      <p class="why-text">
-        <span data-lang="cs" class="active">Komunikujeme plynně česky, anglicky, německy a rusky. Každý klient se u nás cítí jako doma.</span>
-        <span data-lang="en">We communicate fluently in Czech, English, German and Russian. Every client feels at home with us.</span>
-        <span data-lang="de">Wir sprechen fließend Tschechisch, Englisch, Deutsch und Russisch. Jeder Kunde fühlt sich bei uns zu Hause.</span>
-        <span data-lang="ru">Мы свободно общаемся на чешском, английском, немецком и русском языках. Каждый клиент чувствует себя у нас как дома.</span>
-      </p>
-    </div>
-    <div class="why-card reveal reveal-delay-2" onmousemove="cardGlow(this,event)">
-      <span class="why-icon">✨</span>
-      <h3 class="why-title">
-        <span data-lang="cs" class="active">Individuální přístup</span>
-        <span data-lang="en">Individual Approach</span>
-        <span data-lang="de">Individueller Ansatz</span>
-        <span data-lang="ru">Индивидуальный подход</span>
-      </h3>
-      <p class="why-text">
-        <span data-lang="cs" class="active">Každá klientka je pro nás jedinečná. Přizpůsobíme každou proceduru přesně vašim potřebám a přáním.</span>
-        <span data-lang="en">Every client is unique to us. We tailor each procedure precisely to your needs and wishes.</span>
-        <span data-lang="de">Jede Kundin ist für uns einzigartig. Wir passen jede Behandlung genau an Ihre Bedürfnisse und Wünsche an.</span>
-        <span data-lang="ru">Каждая клиентка для нас уникальна. Мы адаптируем каждую процедуру точно под ваши потребности и пожелания.</span>
-      </p>
-    </div>
-    <div class="why-card reveal reveal-delay-3" onmousemove="cardGlow(this,event)">
-      <span class="why-icon">🏆</span>
-      <h3 class="why-title">
-        <span data-lang="cs" class="active">Zkušení odborníci</span>
-        <span data-lang="en">Expert Specialists</span>
-        <span data-lang="de">Erfahrene Spezialisten</span>
-        <span data-lang="ru">Опытные специалисты</span>
-      </h3>
-      <p class="why-text">
-        <span data-lang="cs" class="active">Náš tým tvoří certifikovaní profesionálové s mezinárodními zkušenostmi a neustálým vzděláváním v nejnovějších trendech.</span>
-        <span data-lang="en">Our team consists of certified professionals with international experience and continuous training in the latest trends.</span>
-        <span data-lang="de">Unser Team besteht aus zertifizierten Fachleuten mit internationaler Erfahrung und ständiger Weiterbildung in den neuesten Trends.</span>
-        <span data-lang="ru">Наша команда состоит из сертифицированных профессионалов с международным опытом и постоянным обучением новейшим трендам.</span>
-      </p>
-    </div>
-    <div class="why-card reveal reveal-delay-1" onmousemove="cardGlow(this,event)">
-      <span class="why-icon">📍</span>
-      <h3 class="why-title">
-        <span data-lang="cs" class="active">Skvělá poloha</span>
-        <span data-lang="en">Prime Location</span>
-        <span data-lang="de">Beste Lage</span>
-        <span data-lang="ru">Отличное расположение</span>
-      </h3>
-      <p class="why-text">
-        <span data-lang="cs" class="active">Nacházíme se přímo v centru Prahy, snadno dostupní MHD i autem. Vaše pohodlí je pro nás prioritou.</span>
-        <span data-lang="en">We are located right in the center of Prague, easily accessible by public transport and car. Your comfort is our priority.</span>
-        <span data-lang="de">Wir befinden uns direkt im Herzen Prags, gut erreichbar mit öffentlichen Verkehrsmitteln und dem Auto.</span>
-        <span data-lang="ru">Мы находимся в самом центре Праги, удобно добираться на общественном транспорте и на автомобиле.</span>
-      </p>
-    </div>
-    <div class="why-card reveal reveal-delay-2" onmousemove="cardGlow(this,event)">
-      <span class="why-icon">💬</span>
-      <h3 class="why-title">
-        <span data-lang="cs" class="active">Záruka spokojenosti</span>
-        <span data-lang="en">Satisfaction Guarantee</span>
-        <span data-lang="de">Zufriedenheitsgarantie</span>
-        <span data-lang="ru">Гарантия удовлетворения</span>
-      </h3>
-      <p class="why-text">
-        <span data-lang="cs" class="active">Vaše spokojenost je pro nás na prvním místě. Pokud nejste spokojeni, bezplatně situaci napravíme.</span>
-        <span data-lang="en">Your satisfaction comes first. If you are not satisfied, we will correct the situation free of charge.</span>
-        <span data-lang="de">Ihre Zufriedenheit steht für uns an erster Stelle. Wenn Sie nicht zufrieden sind, beheben wir die Situation kostenlos.</span>
-        <span data-lang="ru">Ваше удовлетворение — наш приоритет. Если вы недовольны, мы исправим ситуацию бесплатно.</span>
-      </p>
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
+<div class="luxury-divider"></div>
 
 <!-- SERVICES -->
 <section id="services">
-  <div class="services-intro">
-    <div>
-      <p class="section-label reveal">
-        <span data-lang="cs" class="active">Naše nabídka</span>
-        <span data-lang="en">What We Offer</span>
-        <span data-lang="de">Unser Angebot</span>
-        <span data-lang="ru">Наше предложение</span>
-      </p>
-      <h2 class="section-title reveal reveal-delay-1">
-        <span data-lang="cs" class="active">Kompletní péče<br>o vaši <em>krásu</em></span>
-        <span data-lang="en">Complete care<br>for your <em>beauty</em></span>
-        <span data-lang="de">Vollständige Pflege<br>für Ihre <em>Schönheit</em></span>
-        <span data-lang="ru">Комплексный уход<br>за вашей <em>красотой</em></span>
-      </h2>
-    </div>
-    <p class="section-body reveal reveal-delay-2">
-      <span data-lang="cs" class="active">Od střihu přes barvení, manikúru a pedikúru až po kosmetické ošetření a řasy — nabízíme vše, co potřebujete pro dokonalý vzhled a pohodu.</span>
-      <span data-lang="en">From haircuts and coloring to manicure, pedicure, facials and lash treatments — we offer everything you need for a perfect look and well-being.</span>
-      <span data-lang="de">Von Haarschnitt und Färbung über Maniküre und Pediküre bis hin zu Kosmetikbehandlungen und Wimpern — wir bieten alles für einen perfekten Look.</span>
-      <span data-lang="ru">От стрижки и окрашивания до маникюра, педикюра, косметических процедур и ресниц — мы предлагаем всё необходимое для идеального вида.</span>
-    </p>
-  </div>
-  <div class="services-grid">
-    <!-- Service 1 -->
-    <div class="service-card reveal" onmousemove="serviceGlow(this,event)">
-      <div class="service-card-glow"></div>
-      <div class="service-num">01</div>
-      <span class="service-tag">
-        <span data-lang="cs" class="active">Vlasy</span>
-        <span data-lang="en">Hair</span>
-        <span data-lang="de">Haare</span>
-        <span data-lang="ru">Волосы</span>
-      </span>
-      <span class="service-icon">✂️</span>
-      <h3 class="service-name">
-        <span data-lang="cs" class="active">Kadeřnictví & Styling</span>
-        <span data-lang="en">Hairdressing & Styling</span>
-        <span data-lang="de">Friseur & Styling</span>
-        <span data-lang="ru">Парикмахерская & Стайлинг</span>
-      </h3>
-      <p class="service-desc">
-        <span data-lang="cs" class="active">Střihy, barvení (Ombré, Balayage, Airtouch), trvalá, keratinová rekonstrukce, ofuky a slavnostní účesy.</span>
-        <span data-lang="en">Cuts, coloring (Ombré, Balayage, Airtouch), perms, keratin treatment, blow-dries and special occasion hairstyles.</span>
-        <span data-lang="de">Schnitte, Färbungen (Ombré, Balayage, Airtouch), Dauerwellen, Keratin-Behandlung, Föhnen und Festfrisuren.</span>
-        <span data-lang="ru">Стрижки, окрашивание (Омбре, Балаяж, Airtouch), завивка, кератиновое восстановление, укладки и праздничные причёски.</span>
-      </p>
-      <div class="service-price">
-        <span data-lang="cs" class="active">od 400 Kč</span>
-        <span data-lang="en">from 400 CZK</span>
-        <span data-lang="de">ab 400 CZK</span>
-        <span data-lang="ru">от 400 Kč</span>
+  <p class="section-label" data-i18n="services_label">Our Craftsmanship</p>
+  <h2 class="section-title" data-i18n="services_title">Core Services</h2>
+  <div id="bento-wrapper">
+    <div class="bento-grid" id="bento-grid">
+
+      <!-- Card 1: Featured - Powder Brows -->
+      <div class="bento-card featured reveal-up" data-tilt>
+        <span class="bento-tag" data-i18n="signature">Signature</span>
+        <span class="bento-icon brow"><span class="icon-text">✍️</span></span>
+        <span class="bento-num">01 — POWDER BROWS</span>
+        <h3 class="bento-title" data-i18n="powbrows_title">Effortless Brow Definition</h3>
+        <p class="bento-desc" data-i18n="powbrows_desc">Achieve beautifully soft, powdered brows that mimic natural makeup. Ideal for a subtle, defined look, our powder brow technique offers a lasting solution for sparse or uneven brows, enhancing your facial symmetry.</p>
+        <div class="bento-price" data-i18n="powbrows_price">From 7,500 CZK · 180 min</div>
       </div>
-    </div>
-    <!-- Service 2 -->
-    <div class="service-card reveal reveal-delay-1" onmousemove="serviceGlow(this,event)">
-      <div class="service-card-glow"></div>
-      <div class="service-num">02</div>
-      <span class="service-tag">
-        <span data-lang="cs" class="active">Nehty</span>
-        <span data-lang="en">Nails</span>
-        <span data-lang="de">Nägel</span>
-        <span data-lang="ru">Ногти</span>
-      </span>
-      <span class="service-icon">💅</span>
-      <h3 class="service-name">
-        <span data-lang="cs" class="active">Manikúra & Pedikúra</span>
-        <span data-lang="en">Manicure & Pedicure</span>
-        <span data-lang="de">Maniküre & Pediküre</span>
-        <span data-lang="ru">Маникюр & Педикюр</span>
-      </h3>
-      <p class="service-desc">
-        <span data-lang="cs" class="active">Klasická, gelová, shellac, P-Shine, japonská manikúra, nail art, modeláž nehtů a luxusní SPA pedikúra.</span>
-        <span data-lang="en">Classic, gel, shellac, P-Shine, Japanese manicure, nail art, nail extensions and luxury SPA pedicure.</span>
-        <span data-lang="de">Klassisch, Gel, Shellac, P-Shine, japanische Maniküre, Nail Art, Nagelmodellage und Luxus-SPA-Pediküre.</span>
-        <span data-lang="ru">Классический, гелевый, шеллак, P-Shine, японский маникюр, nail art, наращивание ногтей и люкс-СПА педикюр.</span>
-      </p>
-      <div class="service-price">
-        <span data-lang="cs" class="active">od 350 Kč</span>
-        <span data-lang="en">from 350 CZK</span>
-        <span data-lang="de">ab 350 CZK</span>
-        <span data-lang="ru">от 350 Kč</span>
+
+      <!-- Card 2: Lash Lamination -->
+      <div class="bento-card reveal-up reveal-delay-1" data-tilt>
+        <span class="bento-icon lash"><span class="icon-text">👁️</span></span>
+        <span class="bento-num">02 — LASH LAMINATION</span>
+        <h3 class="bento-title" data-i18n="lashlam_title">Lifts & Enhancements</h3>
+        <p class="bento-desc" data-i18n="lashlam_desc">Elevate your lashes with our expert lamination and tinting services. Enhance your natural lash curl and volume for a stunning, wide-eyed effect that lasts for weeks, reducing the need for daily mascara.</p>
+        <div class="bento-price" data-i18n="lashlam_price">From 1,800 CZK · 75 min</div>
       </div>
-    </div>
-    <!-- Service 3 -->
-    <div class="service-card reveal reveal-delay-2" onmousemove="serviceGlow(this,event)">
-      <div class="service-card-glow"></div>
-      <div class="service-num">03</div>
-      <span class="service-tag">
-        <span data-lang="cs" class="active">Pleť</span>
-        <span data-lang="en">Face</span>
-        <span data-lang="de">Gesicht</span>
-        <span data-lang="ru">Лицо</span>
-      </span>
-      <span class="service-icon">🌿</span>
-      <h3 class="service-name">
-        <span data-lang="cs" class="active">Kosmetická ošetření</span>
-        <span data-lang="en">Facial Treatments</span>
-        <span data-lang="de">Kosmetikbehandlungen</span>
-        <span data-lang="ru">Косметические процедуры</span>
-      </h3>
-      <p class="service-desc">
-        <span data-lang="cs" class="active">Hloubkové čištění, anti-aging ošetření, hydratační masky, peeling, liftingové procedury a kosmetická masáž obličeje.</span>
-        <span data-lang="en">Deep cleansing, anti-aging treatments, hydrating masks, peelings, lifting procedures and facial massage.</span>
-        <span data-lang="de">Tiefenreinigung, Anti-Aging-Behandlungen, Feuchtigkeitsmasken, Peeling, Lifting-Verfahren und Gesichtsmassage.</span>
-        <span data-lang="ru">Глубокое очищение, антивозрастные процедуры, увлажняющие маски, пилинг, лифтинг и массаж лица.</span>
-      </p>
-      <div class="service-price">
-        <span data-lang="cs" class="active">od 600 Kč</span>
-        <span data-lang="en">from 600 CZK</span>
-        <span data-lang="de">ab 600 CZK</span>
-        <span data-lang="ru">от 600 Kč</span>
+
+      <!-- Card 3: Advanced Skin Glow -->
+      <div class="bento-card reveal-up reveal-delay-2" data-tilt>
+        <span class="bento-icon skin"><span class="icon-text">✨</span></span>
+        <span class="bento-num">03 — ADVANCED SKIN GLOW</span>
+        <h3 class="bento-title" data-i18n="skinglow_title">Rejuvenating Facial Treatments</h3>
+        <p class="bento-desc" data-i18n="skinglow_desc">Experience radiant skin with our curated facial treatments. Utilizing advanced techniques and premium ingredients, we target concerns from hydration to anti-aging, revealing a luminous and healthy complexion.</p>
+        <div class="bento-price" data-i18n="skinglow_price">From 2,500 CZK · 90 min</div>
       </div>
-    </div>
-    <!-- Service 4 -->
-    <div class="service-card reveal" onmousemove="serviceGlow(this,event)">
-      <div class="service-card-glow"></div>
-      <div class="service-num">04</div>
-      <span class="service-tag">
-        <span data-lang="cs" class="active">Řasy & Obočí</span>
-        <span data-lang="en">Lashes & Brows</span>
-        <span data-lang="de">Wimpern & Brauen</span>
-        <span data-lang="ru">Ресницы & Брови</span>
-      </span>
-      <span class="service-icon">👁️</span>
-      <h3 class="service-name">
-        <span data-lang="cs" class="active">Řasy & Obočí</span>
-        <span data-lang="en">Lashes & Brows</span>
-        <span data-lang="de">Wimpern & Brauen</span>
-        <span data-lang="ru">Ресницы & Брови</span>
-      </h3>
-      <p class="service-desc">
-        <span data-lang="cs" class="active">Prodlužování řas 1D–6D, laminace, barvení, tvarování a korekce obočí, microblading a permanentní makeup.</span>
-        <span data-lang="en">Lash extensions 1D–6D, lamination, tinting, eyebrow shaping and correction, microblading and permanent makeup.</span>
-        <span data-lang="de">Wimpernverlängerung 1D–6D, Laminierung, Tönung, Brauen-Styling und -Korrektur, Microblading und Permanent-Make-up.</span>
-        <span data-lang="ru">Наращивание ресниц 1D–6D, ламинирование, окрашивание, моделирование и коррекция бровей, микроблейдинг и перманентный макияж.</span>
-      </p>
-      <div class="service-price">
-        <span data-lang="cs" class="active">od 500 Kč</span>
-        <span data-lang="en">from 500 CZK</span>
-        <span data-lang="de">ab 500 CZK</span>
-        <span data-lang="ru">от 500 Kč</span>
+
+      <!-- Card 4: Permanent Makeup -->
+      <div class="bento-card reveal-up reveal-delay-3" data-tilt>
+        <span class="bento-icon pmau"><span class="icon-text">✒️</span></span>
+        <span class="bento-num">04 — PERMANENT MAKEUP</span>
+        <h3 class="bento-title" data-i18n="pmu_title">Lip Blush & Eyeliner</h3>
+        <p class="bento-desc" data-i18n="pmu_desc">Enhance your natural features with perfectly defined lips and subtle eyeliner. Our permanent makeup artists create looks that are both sophisticated and effortlessly beautiful, saving you time each day.</p>
+        <div class="bento-price" data-i18n="pmu_price">From 6,000 CZK · 120 min</div>
       </div>
-    </div>
-    <!-- Service 5 -->
-    <div class="service-card reveal reveal-delay-1" onmousemove="serviceGlow(this,event)">
-      <div class="service-card-glow"></div>
-      <div class="service-num">05</div>
-      <span class="service-tag">
-        <span data-lang="cs" class="active">Depilace</span>
-        <span data-lang="en">Waxing</span>
-        <span data-lang="de">Haarentfernung</span>
-        <span data-lang="ru">Депиляция</span>
-      </span>
-      <span class="service-icon">🌸</span>
-      <h3 class="service-name">
-        <span data-lang="cs" class="active">Depilace & Epilace</span>
-        <span data-lang="en">Waxing & Epilation</span>
-        <span data-lang="de">Waxing & Epilation</span>
-        <span data-lang="ru">Депиляция & Эпиляция</span>
-      </h3>
-      <p class="service-desc">
-        <span data-lang="cs" class="active">Teplý vosk, brazilská depilace, cukrová pasta — pro ženy i muže. Šetrné a efektivní metody pro hladkou pokožku.</span>
-        <span data-lang="en">Warm wax, Brazilian waxing, sugar paste — for women and men. Gentle and effective methods for smooth skin.</span>
-        <span data-lang="de">Warmes Wachs, brasilianische Enthaarung, Zuckerpaste — für Damen und Herren. Sanfte und effektive Methoden für glatte Haut.</span>
-        <span data-lang="ru">Тёплый воск, бразильская депиляция, сахарная паста — для женщин и мужчин. Бережные и эффективные методы для гладкой кожи.</span>
-      </p>
-      <div class="service-price">
-        <span data-lang="cs" class="active">od 200 Kč</span>
-        <span data-lang="en">from 200 CZK</span>
-        <span data-lang="de">ab 200 CZK</span>
-        <span data-lang="ru">от 200 Kč</span>
+
+      <!-- Card 5: Brow Architecture -->
+      <div class="bento-card reveal-up reveal-delay-4" data-tilt>
+        <span class="bento-icon brow"><span class="icon-text">✍️</span></span>
+        <span class="bento-num">05 — BROW ARCHITECTURE</span>
+        <h3 class="bento-title" data-i18n="browarch_title">Shaping & Henna</h3>
+        <p class="bento-desc" data-i18n="browarch_desc">Frame your face with expertly shaped brows. Our services include precise shaping, tinting, and henna applications to create perfectly sculpted brows that enhance your unique features.</p>
+        <div class="bento-price" data-i18n="browarch_price">From 1,200 CZK · 60 min</div>
       </div>
-    </div>
-    <!-- Service 6 -->
-    <div class="service-card reveal reveal-delay-2" onmousemove="serviceGlow(this,event)">
-      <div class="service-card-glow"></div>
-      <div class="service-num">06</div>
-      <span class="service-tag">
-        <span data-lang="cs" class="active">Makeup</span>
-        <span data-lang="en">Makeup</span>
-        <span data-lang="de">Make-up</span>
-        <span data-lang="ru">Макияж</span>
-      </span>
-      <span class="service-icon">💋</span>
-      <h3 class="service-name">
-        <span data-lang="cs" class="active">Makeup & Líčení</span>
-        <span data-lang="en">Makeup & Styling</span>
-        <span data-lang="de">Make-up & Styling</span>
-        <span data-lang="ru">Макияж & Стайлинг</span>
-      </h3>
-      <p class="service-desc">
-        <span data-lang="cs" class="active">Denní, večerní a svatební líčení od zkušených makeup artistek. Individuální konzultace a styling dle vašeho přání.</span>
-        <span data-lang="en">Day, evening and bridal makeup by experienced makeup artists. Individual consultation and styling to your preference.</span>
-        <span data-lang="de">Tages-, Abend- und Hochzeits-Make-up von erfahrenen Make-up-Artists. Individuelle Beratung und Styling nach Ihren Wünschen.</span>
-        <span data-lang="ru">Дневной, вечерний и свадебный макияж от опытных визажистов. Индивидуальная консультация и стайлинг по вашему желанию.</span>
-      </p>
-      <div class="service-price">
-        <span data-lang="cs" class="active">od 800 Kč</span>
-        <span data-lang="en">from 800 CZK</span>
-        <span data-lang="de">ab 800 CZK</span>
-        <span data-lang="ru">от 800 Kč</span>
-      </div>
+
     </div>
   </div>
 </section>
 
-<!-- GALLERY STRIP -->
-<section id="gallery">
-  <div class="gallery-track" id="galleryTrack">
-    <!-- items duplicated for infinite loop -->
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">✂️</div><div class="gallery-label">Haircut</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💅</div><div class="gallery-label">Manicure</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">🌿</div><div class="gallery-label">Facial</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">👁️</div><div class="gallery-label">Lashes</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💇</div><div class="gallery-label">Balayage</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💋</div><div class="gallery-label">Makeup</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">🌸</div><div class="gallery-label">Waxing</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">✨</div><div class="gallery-label">Glow</div></div></div>
-    <!-- duplicated -->
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">✂️</div><div class="gallery-label">Haircut</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💅</div><div class="gallery-label">Manicure</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">🌿</div><div class="gallery-label">Facial</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">👁️</div><div class="gallery-label">Lashes</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💇</div><div class="gallery-label">Balayage</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">💋</div><div class="gallery-label">Makeup</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">🌸</div><div class="gallery-label">Waxing</div></div></div>
-    <div class="gallery-item"><div class="gallery-item-inner"><div class="gallery-emoji">✨</div><div class="gallery-label">Glow</div></div></div>
+<div class="luxury-divider"></div>
+
+<!-- SPECIALISTS -->
+<section id="specialists">
+  <p class="section-label" data-i18n="spec_label">Meet the Artists</p>
+  <h2 class="section-title" data-i18n="spec_title">Our Expert Team</h2>
+  <div class="specialists-grid">
+
+    <div class="specialist-card reveal-up">
+      <div class="specialist-avatar">A</div>
+      <div class="specialist-name">Anna</div>
+      <div class="specialist-role" data-i18n="spec1_role">Lead Permanent Makeup Artist</div>
+      <p class="specialist-bio" data-i18n="spec1_bio">Anna is the heart of STAY BEAUTY's permanent makeup artistry. With a keen eye for detail and a gentle touch, she specializes in creating natural-looking results for lips and brows that enhance timeless elegance.</p>
+      <div class="specialist-skills">
+        <span class="skill-tag">Powder Brows</span>
+        <span class="skill-tag">Lip Blush</span>
+        <span class="skill-tag">Eyeliner</span>
+        <span class="skill-tag">Touch-ups</span>
+      </div>
+    </div>
+
+    <div class="specialist-card reveal-up reveal-delay-1">
+      <div class="specialist-avatar" style="background: linear-gradient(135deg, #e1c4a8, #ffb6c1);">M</div>
+      <div class="specialist-name">Maria</div>
+      <div class="specialist-role" data-i18n="spec2_role">Brow & Lash Specialist</div>
+      <p class="specialist-bio" data-i18n="spec2_bio">Maria excels in crafting perfect brows and stunning lashes. Her expertise in shaping, henna, and lamination ensures beautifully defined frames for the eyes, creating a captivating look.</p>
+      <div class="specialist-skills">
+        <span class="skill-tag">Brow Shaping</span>
+        <span class="skill-tag">Henna Brows</span>
+        <span class="skill-tag">Lash Lift</span>
+        <span class="skill-tag">Brow Tinting</span>
+      </div>
+    </div>
+
+    <div class="specialist-card reveal-up reveal-delay-2">
+      <div class="specialist-avatar" style="background: linear-gradient(135deg, #fff5ee, #e1c4a8);">L</div>
+      <div class="specialist-name">Lena</div>
+      <div class="specialist-role" data-i18n="spec3_role">Skincare & Aesthetics Consultant</div>
+      <p class="specialist-bio" data-i18n="spec3_bio">Lena provides expert consultations for achieving flawless skin. Her knowledge of advanced aesthetics and personalized treatment plans helps clients attain a clear, glowing, and youthful complexion.</p>
+      <div class="specialist-skills">
+        <span class="skill-tag">Facial Treatments</span>
+        <span class="skill-tag">Skincare Analysis</span>
+        <span class="skill-tag">Dermaplaning</span>
+        <span class="skill-tag">Hydration Therapy</span>
+      </div>
+    </div>
+
   </div>
 </section>
 
-<div class="divider"></div>
+<div class="luxury-divider"></div>
 
-<!-- BOOKING CTA -->
-<section id="booking">
-  <div class="booking-glow"></div>
-  <p class="section-label reveal" style="justify-content:center;margin-bottom:1rem">
-    <span data-lang="cs" class="active">Rezervace</span>
-    <span data-lang="en">Book Now</span>
-    <span data-lang="de">Buchung</span>
-    <span data-lang="ru">Запись</span>
-  </p>
-  <h2 class="booking-title reveal reveal-delay-1">
-    <span data-lang="cs" class="active">Připraveny<br><em style="font-style:italic;color:var(--gold)">transformovat</em> váš vzhled</span>
-    <span data-lang="en">Ready to<br><em style="font-style:italic;color:var(--gold)">transform</em> your look</span>
-    <span data-lang="de">Bereit, Ihr Aussehen<br>zu <em style="font-style:italic;color:var(--gold)">transformieren</em></span>
-    <span data-lang="ru">Готовы<br><em style="font-style:italic;color:var(--gold)">преобразить</em> ваш образ</span>
-  </h2>
-  <p class="booking-sub reveal reveal-delay-2">
-    <span data-lang="cs" class="active">Zavolejte nám nebo napište — rádi si najdeme čas pro vás</span>
-    <span data-lang="en">Call us or send a message — we will gladly find the time for you</span>
-    <span data-lang="de">Rufen Sie uns an oder schreiben Sie — wir finden gerne Zeit für Sie</span>
-    <span data-lang="ru">Позвоните нам или напишите — мы с радостью найдём для вас время</span>
-  </p>
-  <div class="reveal reveal-delay-3">
-    <a href="tel:+420" class="btn-gold">
-      <span data-lang="cs" class="active">Zavolat nyní</span>
-      <span data-lang="en">Call Now</span>
-      <span data-lang="de">Jetzt anrufen</span>
-      <span data-lang="ru">Позвонить</span>
-    </a>
-    <a href="#contact" class="btn-outline">
-      <span data-lang="cs" class="active">Kontakt</span>
-      <span data-lang="en">Contact</span>
-      <span data-lang="de">Kontakt</span>
-      <span data-lang="ru">Контакт</span>
-    </a>
+<!-- LOCATION / MAP -->
+<section id="location">
+  <p class="section-label" data-i18n="loc_label">Our Prague Studio</p>
+  <h2 class="section-title" data-i18n="loc_title">Old Town — Rybná 716/24</h2>
+  <div class="map-wrapper">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2795.780774057619!2d14.423543299999999!3d50.0876292!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94cdd38570bb%3A0xe65cd79a17a7d003!2sRybn%C3%A1%20716%2F24%2C%20110%2000%20Praha%201-Star%C3%A9%20M%C4%9Bsto%2C%20Czechia!5e0!3m2!1sen!2scz!4v1670835900000!5m2!1sen!2scz"
+      allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      title="STAY BEAUTY PRAGUE - Rybná 716/24">
+    </iframe>
+    <div class="map-overlay-info">
+      <h3 data-i18n="studio_label">The Studio</h3>
+      <p class="text-white">STAY BEAUTY PRAGUE<br>Permanent Makeup & Brow Studio</p>
+      <p class="address-line">Rybná 716/24<br>110 00 Old Town<br>Prague 1, Czech Republic</p>
+    </div>
   </div>
 </section>
 
-<div class="divider"></div>
-
-<!-- CONTACT + MAP -->
+<!-- CONTACT / FOOTER -->
 <section id="contact">
+  <p class="section-label" data-i18n="contact_label">Connect & Book</p>
+  <h2 class="section-title" data-i18n="contact_title">Your Beauty Journey Awaits</h2>
   <div class="contact-grid">
-    <div>
-      <p class="section-label reveal">
-        <span data-lang="cs" class="active">Najdete nás</span>
-        <span data-lang="en">Find Us</span>
-        <span data-lang="de">Finden Sie uns</span>
-        <span data-lang="ru">Найдите нас</span>
-      </p>
-      <h2 class="section-title reveal reveal-delay-1">
-        <span data-lang="cs" class="active"><em>Kontakt</em> &<br>Otevírací doby</span>
-        <span data-lang="en"><em>Contact</em> &<br>Opening Hours</span>
-        <span data-lang="de"><em>Kontakt</em> &<br>Öffnungszeiten</span>
-        <span data-lang="ru"><em>Контакты</em> &<br>Часы работы</span>
-      </h2>
-      <div class="contact-info" style="margin-top:2.5rem">
-        <div class="contact-item reveal">
-          <div class="contact-item-label">
-            <span data-lang="cs" class="active">Adresa</span>
-            <span data-lang="en">Address</span>
-            <span data-lang="de">Adresse</span>
-            <span data-lang="ru">Адрес</span>
-          </div>
-          <div class="contact-item-value">Praha, Česká republika<br><span style="font-size:1rem;color:var(--text2)">50°05'06"N, 14°25'31"E</span></div>
-        </div>
-        <div class="contact-item reveal reveal-delay-1">
-          <div class="contact-item-label">
-            <span data-lang="cs" class="active">Telefon</span>
-            <span data-lang="en">Phone</span>
-            <span data-lang="de">Telefon</span>
-            <span data-lang="ru">Телефон</span>
-          </div>
-          <div class="contact-item-value"><a href="tel:+420">+420 — kontaktujte nás</a></div>
-        </div>
-        <div class="contact-item reveal reveal-delay-2">
-          <div class="contact-item-label">
-            <span data-lang="cs" class="active">Otevírací doba</span>
-            <span data-lang="en">Opening Hours</span>
-            <span data-lang="de">Öffnungszeiten</span>
-            <span data-lang="ru">Часы работы</span>
-          </div>
-          <div class="hours-grid">
-            <div class="hours-row">
-              <span data-lang="cs" class="active">Pondělí–Pátek</span>
-              <span data-lang="en">Mon–Fri</span>
-              <span data-lang="de">Mo–Fr</span>
-              <span data-lang="ru">Пн–Пт</span>
-              <span class="hours-time">9:00–20:00</span>
-            </div>
-            <div class="hours-row">
-              <span data-lang="cs" class="active">Sobota</span>
-              <span data-lang="en">Saturday</span>
-              <span data-lang="de">Samstag</span>
-              <span data-lang="ru">Суббота</span>
-              <span class="hours-time">10:00–18:00</span>
-            </div>
-            <div class="hours-row">
-              <span data-lang="cs" class="active">Neděle</span>
-              <span data-lang="en">Sunday</span>
-              <span data-lang="de">Sonntag</span>
-              <span data-lang="ru">Воскресенье</span>
-              <span class="hours-time" style="color:var(--text2)">
-                <span data-lang="cs" class="active">Zavřeno</span>
-                <span data-lang="en">Closed</span>
-                <span data-lang="de">Geschlossen</span>
-                <span data-lang="ru">Закрыто</span>
-              </span>
-            </div>
-          </div>
-        </div>
-        <div class="contact-item reveal reveal-delay-3">
-          <div class="contact-item-label">
-            <span data-lang="cs" class="active">Sledujte nás</span>
-            <span data-lang="en">Follow Us</span>
-            <span data-lang="de">Folgen Sie uns</span>
-            <span data-lang="ru">Следите за нами</span>
-          </div>
-          <div class="contact-item-value" style="font-family:'Josefin Sans';font-size:.8rem;letter-spacing:.2em">
-            <a href="#" style="color:var(--gold)">Instagram</a> &nbsp;·&nbsp; <a href="#" style="color:var(--gold)">Facebook</a>
-          </div>
-        </div>
-      </div>
+    <div class="contact-col">
+      <h4 data-i18n="studio_info">Studio</h4>
+      <p>STAY BEAUTY PRAGUE</p>
+      <p>Rybná 716/24</p>
+      <p>110 00 Old Town</p>
+      <p>Prague 1, Czech Republic</p>
     </div>
-    <div class="reveal reveal-delay-2">
-      <div class="map-container">
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.9543226!2d14.4252667!3d50.0851139!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b95e51b01c625%3A0xcb31181c344583ef!2sStay%20Beauty%20Prague!5e0!3m2!1scs!2scz!4v1"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          title="Stay Beauty Prague - Map">
-        </iframe>
-      </div>
-      <p style="font-size:.65rem;color:var(--text2);letter-spacing:.1em;margin-top:1rem;text-align:center;opacity:.6">
-        <span data-lang="cs" class="active">Kliknutím na mapu zobrazíte navigaci</span>
-        <span data-lang="en">Click the map to get directions</span>
-        <span data-lang="de">Klicken Sie auf die Karte für die Navigation</span>
-        <span data-lang="ru">Нажмите на карту для навигации</span>
-      </p>
+    <div class="contact-col">
+      <h4 data-i18n="hours_label">Hours</h4>
+      <p data-i18n="hours_mon">Mon – Fri: 10:00 – 19:00</p>
+      <p data-i18n="hours_sat">Saturday: 10:00 – 17:00</p>
+      <p data-i18n="hours_sun">Sunday: Closed</p>
     </div>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-top">
-    <div>
-      <div class="footer-logo">Stay Beauty</div>
-      <div class="footer-logo-sub">Prague · Beauty Studio</div>
-      <p style="font-size:.7rem;color:var(--text2);max-width:28ch;margin-top:1.2rem;line-height:1.8">
-        <span data-lang="cs" class="active">Vaše krása je naše vášeň. Vítejte v Stay Beauty Prague.</span>
-        <span data-lang="en">Your beauty is our passion. Welcome to Stay Beauty Prague.</span>
-        <span data-lang="de">Ihre Schönheit ist unsere Leidenschaft. Willkommen bei Stay Beauty Prague.</span>
-        <span data-lang="ru">Ваша красота — наша страсть. Добро пожаловать в Stay Beauty Prague.</span>
-      </p>
+    <div class="contact-col">
+      <h4 data-i18n="contact_info">Contact</h4>
+      <a href="tel:+420000000000">+420 000 000 000</a>
+      <a href="mailto:hello@staybeauty.cz">hello@staybeauty.cz</a>
+      <a href="#" data-i18n="ig_link">@staybeauty.prague · Instagram</a>
     </div>
-    <div class="footer-links">
-      <div>
-        <div class="footer-col-title">
-          <span data-lang="cs" class="active">Navigace</span>
-          <span data-lang="en">Navigation</span>
-          <span data-lang="de">Navigation</span>
-          <span data-lang="ru">Навигация</span>
-        </div>
-        <ul class="footer-col-links">
-          <li><a href="#about">
-            <span data-lang="cs" class="active">O nás</span>
-            <span data-lang="en">About</span>
-            <span data-lang="de">Über uns</span>
-            <span data-lang="ru">О нас</span>
-          </a></li>
-          <li><a href="#why">
-            <span data-lang="cs" class="active">Výhody</span>
-            <span data-lang="en">Why Us</span>
-            <span data-lang="de">Vorteile</span>
-            <span data-lang="ru">Преимущества</span>
-          </a></li>
-          <li><a href="#services">
-            <span data-lang="cs" class="active">Služby</span>
-            <span data-lang="en">Services</span>
-            <span data-lang="de">Leistungen</span>
-            <span data-lang="ru">Услуги</span>
-          </a></li>
-          <li><a href="#contact">
-            <span data-lang="cs" class="active">Kontakt</span>
-            <span data-lang="en">Contact</span>
-            <span data-lang="de">Kontakt</span>
-            <span data-lang="ru">Контакт</span>
-          </a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title">
-          <span data-lang="cs" class="active">Služby</span>
-          <span data-lang="en">Services</span>
-          <span data-lang="de">Leistungen</span>
-          <span data-lang="ru">Услуги</span>
-        </div>
-        <ul class="footer-col-links">
-          <li><a href="#services">
-            <span data-lang="cs" class="active">Kadeřnictví</span>
-            <span data-lang="en">Hairdressing</span>
-            <span data-lang="de">Friseur</span>
-            <span data-lang="ru">Парикмахерская</span>
-          </a></li>
-          <li><a href="#services">
-            <span data-lang="cs" class="active">Manikúra & Pedikúra</span>
-            <span data-lang="en">Manicure & Pedicure</span>
-            <span data-lang="de">Maniküre & Pediküre</span>
-            <span data-lang="ru">Маникюр & Педикюр</span>
-          </a></li>
-          <li><a href="#services">
-            <span data-lang="cs" class="active">Kosmetika</span>
-            <span data-lang="en">Facial Care</span>
-            <span data-lang="de">Kosmetik</span>
-            <span data-lang="ru">Косметология</span>
-          </a></li>
-          <li><a href="#services">
-            <span data-lang="cs" class="active">Řasy & Obočí</span>
-            <span data-lang="en">Lashes & Brows</span>
-            <span data-lang="de">Wimpern & Brauen</span>
-            <span data-lang="ru">Ресницы & Брови</span>
-          </a></li>
-        </ul>
-      </div>
+    <div class="contact-col">
+      <h4 data-i18n="languages_label">Languages</h4>
+      <p>English</p>
+      <p>Čeština</p>
+      <p>Русский</p>
     </div>
   </div>
   <div class="footer-bottom">
-    <p class="footer-copy">© 2025 Stay Beauty Prague. 
-      <span data-lang="cs" class="active">Všechna práva vyhrazena.</span>
-      <span data-lang="en">All rights reserved.</span>
-      <span data-lang="de">Alle Rechte vorbehalten.</span>
-      <span data-lang="ru">Все права защищены.</span>
-    </p>
-    <div class="lang-switcher">
-      <button class="lang-btn" onclick="setLang('cs')">Česky</button>
-      <button class="lang-btn" onclick="setLang('en')">English</button>
-      <button class="lang-btn" onclick="setLang('de')">Deutsch</button>
-      <button class="lang-btn" onclick="setLang('ru')">Русский</button>
-    </div>
+    <div class="footer-copy" data-i18n="copyright">© 2024 STAY BEAUTY PRAGUE. All rights reserved.</div>
+    <div class="footer-logo">STAY BEAUTY</div>
   </div>
-</footer>
+</section>
 
 <script>
-// ─── CURSOR ───
-const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
-let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
-function lerpRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(lerpRing);}
-lerpRing();
+// ======================================================
+// LANGUAGE DICTIONARY
+// ======================================================
+const i18n = {
+  en: {
+    logo: "STAY BEAUTY PRAGUE",
+    hero_eyebrow: "Premium Permanent Makeup & Brow Studio Prague",
+    hero_subtitle: "Rybná 716/24, Old Town — Prague 1 — Est. 2020",
+    hero_cta: "Discover Your Beauty",
+    scroll: "Scroll",
+    about_title: "The Art of Lasting\nElegance",
+    about_p1: "STAY BEAUTY PRAGUE, nestled in the heart of the Old Town, redefines permanent makeup and brow artistry. We specialize in creating sophisticated, long-lasting beauty enhancements that harmonize with your natural features, embodying timeless style and confidence.",
+    about_p2: "Our ethos is centered on meticulous technique, premium artistry, and personalized care. Each procedure is a testament to our commitment to preserving beauty and empowering individuality, ensuring you wake up looking and feeling your absolute best.",
+    services_label: "Our Craftsmanship",
+    services_title: "Core Services",
+    signature: "Signature",
+    powbrows_title: "Effortless Brow Definition",
+    powbrows_desc: "Achieve beautifully soft, powdered brows that mimic natural makeup. Ideal for a subtle, defined look, our powder brow technique offers a lasting solution for sparse or uneven brows, enhancing your facial symmetry.",
+    powbrows_price: "From 7,500 CZK · 180 min",
+    lashlam_title: "Lifts & Enhancements",
+    lashlam_desc: "Elevate your lashes with our expert lamination and tinting services. Enhance your natural lash curl and volume for a stunning, wide-eyed effect that lasts for weeks, reducing the need for daily mascara.",
+    lashlam_price: "From 1,800 CZK · 75 min",
+    skinglow_title: "Rejuvenating Facial Treatments",
+    skinglow_desc: "Experience radiant skin with our curated facial treatments. Utilizing advanced techniques and premium ingredients, we target concerns from hydration to anti-aging, revealing a luminous and healthy complexion.",
+    skinglow_price: "From 2,500 CZK · 90 min",
+    pmu_title: "Lip Blush & Eyeliner",
+    pmu_desc: "Enhance your natural features with perfectly defined lips and subtle eyeliner. Our permanent makeup artists create looks that are both sophisticated and effortlessly beautiful, saving you time each day.",
+    pmu_price: "From 6,000 CZK · 120 min",
+    browarch_title: "Shaping & Henna",
+    browarch_desc: "Frame your face with expertly shaped brows. Our services include precise shaping, henna applications, and tinting to create perfectly sculpted brows that enhance your unique features.",
+    browarch_price: "From 1,200 CZK · 60 min",
+    spec_label: "Meet the Artists",
+    spec_title: "Our Expert Team",
+    spec1_role: "Lead Permanent Makeup Artist",
+    spec1_bio: "Anna is the heart of STAY BEAUTY's permanent makeup artistry. With a keen eye for detail and a gentle touch, she specializes in creating natural-looking results for lips and brows that enhance timeless elegance.",
+    spec2_role: "Brow & Lash Specialist",
+    spec2_bio: "Maria excels in crafting perfect brows and stunning lashes. Her expertise in shaping, henna, and lamination ensures beautifully defined frames for the eyes, creating a captivating look.",
+    spec3_role: "Skincare & Aesthetics Consultant",
+    spec3_bio: "Lena provides expert consultations for achieving flawless skin. Her knowledge of advanced aesthetics and personalized treatment plans helps clients attain a clear, glowing, and youthful complexion.",
+    loc_label: "Our Prague Studio",
+    loc_title: "Old Town — Rybná 716/24",
+    studio_label: "The Studio",
+    studio_desc: "STAY BEAUTY PRAGUE\nPermanent Makeup & Brow Studio",
+    contact_label: "Connect & Book",
+    contact_title: "Your Beauty Journey Awaits",
+    studio_info: "Studio",
+    hours_label: "Hours",
+    hours_mon: "Mon – Fri: 10:00 – 19:00",
+    hours_sat: "Saturday: 10:00 – 17:00",
+    hours_sun: "Sunday: Closed",
+    contact_info: "Contact",
+    ig_link: "@staybeauty.prague · Instagram",
+    languages_label: "Languages",
+    copyright: "© 2024 STAY BEAUTY PRAGUE. All rights reserved."
+  },
+  cz: {
+    logo: "STAY BEAUTY PRAGUE",
+    hero_eyebrow: "Prémiové Studio Permanentního Make-upu & Obočí Praha",
+    hero_subtitle: "Rybná 716/24, Staré Město — Praha 1 — Založeno 2020",
+    hero_cta: "Objevte Svou Krásu",
+    scroll: "Scrollovat",
+    about_title: "Umění Trvalé\nElegance",
+    about_p1: "STAY BEAUTY PRAGUE, v srdci Starého Města, předefinuje permanentní make-up a umění obočí. Specializujeme se na sofistikované, dlouhotrvající zkrášlující úpravy, které ladí s vašimi přirozenými rysy.",
+    about_p2: "Naše filozofie je zaměřena na precizní techniku, prvotřídní umění a personalizovanou péči. Každý zákrok je důkazem našeho závazku k uchování krásy a posílení individuality.",
+    services_label: "Naše Řemeslo",
+    services_title: "Hlavní Služby",
+    signature: "Podpis",
+    powbrows_title: "Přirozená Definice Obočí",
+    powbrows_desc: "Dosáhněte jemného, pudrového obočí, které imituje přirozený make-up. Naše technika pudrového obočí nabízí dlouhotrvající řešení pro řídké nebo nerovnoměrné obočí.",
+    powbrows_price: "Od 7 500 Kč · 180 min",
+    lashlam_title: "Zvednutí & Zvýraznění Řas",
+    lashlam_desc: "Pozvedněte své řasy naším expertním laminováním a barvením. Zlepšete přirozené zatočení a objem pro úžasný efekt, který vydrží týdny.",
+    lashlam_price: "Od 1 800 Kč · 75 min",
+    skinglow_title: "Omlazující Pleťová Ošetření",
+    skinglow_desc: "Zažijte zářivou pleť s našimi kosmetickými ošetřeními. Používáme pokročilé techniky a prémiové ingredience k odhalení svěží a zdravé pleti.",
+    skinglow_price: "Od 2 500 Kč · 90 min",
+    pmu_title: "Rty & Oční Linky permanentním make-upem",
+    pmu_desc: "Zvýrazněte své přirozené rysy dokonalými rty a jemnými očními linkami. Naši umělci permanentního make-upu vytvářejí sofistikované a elegantní vzhledy.",
+    pmu_price: "Od 6 000 Kč · 120 min",
+    browarch_title: "Tvarování & Henna Obočí",
+    browarch_desc: "Rámujte svou tvář dokonale tvarovaným obočím. Naše služby zahrnují precizní tvarování, aplikaci henny a barvení.",
+    browarch_price: "Od 1 200 Kč · 60 min",
+    spec_label: "Poznejte Umělce",
+    spec_title: "Náš Expertní Tým",
+    spec1_role: "Hlavní Umělkyně Permanentního Make-upu",
+    spec1_bio: "Anna je srdcem umění permanentního make-upu STAY BEAUTY. Se svým citem pro detail a jemným dotekem se specializuje na přirozeně vypadající výsledky pro rty a obočí.",
+    spec2_role: "Specialistka na Obočí a Řasy",
+    spec2_bio: "Maria vyniká v tvorbě dokonalého obočí a úžasných řas. Její odbornost v tvarování, henně a laminaci zajišťuje krásně definované rámy pro oči.",
+    spec3_role: "Konzultantka pro Pleť a Estetiku",
+    spec3_bio: "Lena poskytuje odborné konzultace pro dosažení bezchybné pleti. Její znalosti pokročilé estetiky a personalizované plány ošetření pomáhají klientům dosáhnout jasné, zářivé a mladistvé pleti.",
+    loc_label: "Naše Studio v Praze",
+    loc_title: "Staré Město — Rybná 716/24",
+    studio_label: "Studio",
+    studio_desc: "STAY BEAUTY PRAGUE\nStudio Permanentního Make-upu & Obočí",
+    contact_label: "Spojte se a Objednejte",
+    contact_title: "Vaše Cesta ke Kráse Čeká",
+    studio_info: "Studio",
+    hours_label: "Otevírací Doba",
+    hours_mon: "Po – Pá: 10:00 – 19:00",
+    hours_sat: "Sobota: 10:00 – 17:00",
+    hours_sun: "Neděle: Zavřeno",
+    contact_info: "Kontakt",
+    ig_link: "@staybeauty.prague · Instagram",
+    languages_label: "Jazyky",
+    copyright: "© 2024 STAY BEAUTY PRAGUE. Všechna práva vyhrazena."
+  },
+  ru: {
+    logo: "STAY BEAUTY PRAGUE",
+    hero_eyebrow: "Премиум Студия Перманентного Макияжа & Бровей Прага",
+    hero_subtitle: "Rybná 716/24, Старый Город — Прага 1 — Основано 2020",
+    hero_cta: "Откройте Свою Красоту",
+    scroll: "Прокрутить",
+    about_title: "Искусство Стойкой\nЭлегантности",
+    about_p1: "STAY BEAUTY PRAGUE, расположенная в самом сердце Старого Города, переосмысливает перманентный макияж и искусство бровей. Мы специализируемся на создании изысканных, долговечных бьюти-улучшений, которые гармонируют с вашими естественными чертами.",
+    about_p2: "Наш девиз: тщательная техника, премиальное мастерство и индивидуальный уход. Каждая процедура — свидетельство нашего стремления сохранить красоту и подчеркнуть индивидуальность.",
+    services_label: "Наше Мастерство",
+    services_title: "Основные Услуги",
+    signature: "Авторское",
+    powbrows_title: "Легкая Четкость Бровей",
+    powbrows_desc: "Достигните красиво мягких, пудровых бровей, имитирующих естественный макияж. Наша техника пудровых бровей предлагает долговечное решение для редких или неровных бровей.",
+    powbrows_price: "От 7 500 CZK · 180 мин",
+    lashlam_title: "Подкручивание & Увеличение Ресниц",
+    lashlam_desc: "Улучшите свои ресницы с помощью ламинирования и окрашивания. Усильте естественный изгиб и объем для потрясающего эффекта, который длится неделями.",
+    lashlam_price: "От 1 800 CZK · 75 min",
+    skinglow_title: "Омолаживающие Процедуры для Кожи",
+    skinglow_desc: "Ощутите сияющую кожу с нашими процедурами. Используя передовые техники и премиальные ингредиенты, мы решаем проблемы от увлажнения до антивозрастного ухода, раскрывая сияющий и здоровый цвет лица.",
+    skinglow_price: "От 2 500 CZK · 90 min",
+    pmu_title: "Губы & Контур Глаз перманентным макияжем",
+    pmu_desc: "Усильте свои естественные черты идеально очерченными губами и деликатными подводками. Наши мастера перманентного макияжа создают изысканные и непринужденно красивые образы.",
+    pmu_price: "От 6 000 CZK · 120 min",
+    browarch_title: "Коррекция & Хна Бровей",
+    browarch_desc: "Создайте идеальный обрамление лица с помощью экспертно оформленных бровей. Наши услуги включают точное формирование, нанесение хны и окрашивание.",
+    browarch_price: "От 1 200 CZK · 60 min",
+    spec_label: "Познакомьтесь с Художниками",
+    spec_title: "Наша Экспертная Команда",
+    spec1_role: "Ведущий Мастер Перманентного Макияжа",
+    spec1_bio: "Анна — сердце искусства перманентного макияжа STAY BEAUTY. Обладая острым взглядом на детали и деликатным прикосновением, она специализируется на создании естественно выглядящих результатов для губ и бровей.",
+    spec2_role: "Специалист по Бровям и Ресницам",
+    spec2_bio: "Мария преуспевает в создании идеальных бровей и потрясающих ресниц. Ее опыт в формировании, хне и ламинировании обеспечивает красиво очерченную рамку для глаз.",
+    spec3_role: "Консультант по Уходу за Кожей и Эстетике",
+    spec3_bio: "Лена предоставляет экспертные консультации для достижения безупречной кожи. Ее знания в области передовой эстетики и персонализированные планы лечения помогают клиентам достичь чистой, сияющей и молодой кожи.",
+    loc_label: "Наша Студия в Праге",
+    loc_title: "Старый Город — Rybná 716/24",
+    studio_label: "Студия",
+    studio_desc: "STAY BEAUTY PRAGUE\nСтудия Перманентного Макияжа & Бровей",
+    contact_label: "Свяжитесь и Запишитесь",
+    contact_title: "Ваше Путешествие к Красоте Ждет",
+    studio_info: "Студия",
+    hours_label: "Часы Работы",
+    hours_mon: "Пн – Пт: 10:00 – 19:00",
+    hours_sat: "Суббота: 10:00 – 17:00",
+    hours_sun: "Воскресенье: Закрыто",
+    contact_info: "Контакт",
+    ig_link: "@staybeauty.prague · Instagram",
+    languages_label: "Языки",
+    copyright: "© 2024 STAY BEAUTY PRAGUE. Все права защищены."
+  }
+};
 
-// ─── LOADER ───
-window.addEventListener('load',()=>{
-  setTimeout(()=>{
-    document.getElementById('loader').classList.add('fade-out');
-    setTimeout(()=>{document.getElementById('loader').style.display='none';},1200);
-  },2200);
+let currentLang = 'en';
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[lang] && i18n[lang][key] !== undefined) {
+      el.textContent = i18n[lang][key];
+    }
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.textContent.toLowerCase() === lang) btn.classList.add('active');
+  });
+}
+// Initialize language on load
+setLang('en');
+
+// ======================================================
+// LOADING SCREEN
+// ======================================================
+(function runLoader() {
+  let pct = 0;
+  const bar = document.getElementById('loading-bar');
+  const pctEl = document.getElementById('loading-percent');
+  const loadingEl = document.getElementById('loading');
+  const interval = setInterval(() => {
+    pct += Math.random() * 10 + 5; // Faster loading
+    if (pct >= 100) {
+      pct = 100;
+      clearInterval(interval);
+      bar.style.width = '100%';
+      pctEl.textContent = '100%';
+      setTimeout(() => {
+        loadingEl.style.opacity = '0';
+        setTimeout(() => {
+          loadingEl.style.display = 'none';
+          triggerHeroEntrance();
+        }, 800);
+      }, 400);
+    }
+    bar.style.width = pct + '%';
+    pctEl.textContent = Math.floor(pct) + '%';
+  }, 60); // Faster interval
+})();
+
+// ======================================================
+// THREE.JS SETUP
+// ======================================================
+const container = document.getElementById('canvas-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = false; // No shadows needed per spec
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 4.6); // Fixed initial camera position
+
+// GEOMETRY - Torus Knot (representing fluid element harmony)
+const geometry = new THREE.TorusKnotGeometry(1.2, 0.32, 180, 24, 2, 3);
+
+// MATERIAL - Liquid Nacre / Pearl Rose-Gold
+const material = new THREE.MeshStandardMaterial({
+  color: 0xfff5ee, // Nacre base color
+  metalness: 0.9,  // Very metallic, like polished rose gold
+  roughness: 0.03  // Very smooth, high gloss
 });
 
-// ─── NAV SCROLL ───
-const nav=document.getElementById('nav');
-window.addEventListener('scroll',()=>{
-  nav.classList.toggle('scrolled',window.scrollY>60);
+const mesh = new THREE.Mesh(geometry, material);
+mesh.position.set(0, 0, 0); // Fixed center position
+scene.add(mesh);
+
+// COMPENSATED STUDIO LIGHTING for high gloss reflections
+const dirLight1 = new THREE.DirectionalLight(0xffffff, 5.5); // Bright white for sharp highlights
+dirLight1.position.set(6, 6, 6);
+scene.add(dirLight1);
+
+const dirLight2 = new THREE.DirectionalLight(0xffb6c1, 4.0); // Intense neon-pink contour rim glow
+dirLight2.position.set(-6, -2, -4);
+scene.add(dirLight2);
+
+const dirLight3 = new THREE.DirectionalLight(0xe1c4a8, 3.0); // Soft rose-gold directional light
+dirLight3.position.set(3, -7, 2);
+scene.add(dirLight3);
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.8); // General soft illumination
+scene.add(ambientLight);
+
+// Point lights for extra shimmer and dynamic reflections
+const pointLight1 = new THREE.PointLight(0xffb6c1, 3.5, 15); // Warm pinkish point light
+pointLight1.position.set(3.5, 3.5, 4);
+scene.add(pointLight1);
+
+const pointLight2 = new THREE.PointLight(0xe1c4a8, 2.5, 12); // Rose-gold point light
+pointLight2.position.set(-3, -4, -2.5);
+scene.add(pointLight2);
+
+// MOUSE TRACKING FOR HERO STATE (Smooth dampened follow)
+let mouseX = 0, mouseY = 0;
+let targetRotX = 0, targetRotY = 0;
+let currentRotX = 0, currentRotY = 0; // Use these for lerping
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2; // Normalize mouse position (-1 to 1)
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2; // Normalize mouse position (-1 to 1)
 });
 
-// ─── HAMBURGER ───
-let menuOpen=false;
-function toggleMenu(){
-  menuOpen=!menuOpen;
-  document.getElementById('mobileNav').classList.toggle('open',menuOpen);
-  document.getElementById('ham').classList.toggle('open',menuOpen);
-  document.body.style.overflow=menuOpen?'hidden':'';
-}
+// GLOBAL SCROLL STATE VARIABLE
+let wireframeActive = false;
 
-// ─── LANGUAGE ───
-let currentLang='cs';
-function setLang(lang){
-  currentLang=lang;
-  // update all [data-lang] blocks
-  document.querySelectorAll('[data-lang]').forEach(el=>{
-    el.classList.toggle('active',el.getAttribute('data-lang')===lang);
-  });
-  // update lang buttons
-  document.querySelectorAll('.lang-btn').forEach(btn=>{
-    const t=btn.textContent.trim().toLowerCase().substring(0,2);
-    btn.classList.toggle('active',t===lang||btn.textContent.trim().toLowerCase()===lang||
-      (lang==='cs'&&btn.textContent.includes('esky'))||
-      (lang==='en'&&btn.textContent.includes('ngl'))||
-      (lang==='de'&&btn.textContent.includes('euts'))||
-      (lang==='ru'&&btn.textContent.includes('усс'))
-    );
-  });
-  document.documentElement.lang=lang;
-}
-// init: make cs active
-setLang('cs');
-// fix active on page load (buttons)
-document.querySelectorAll('.lang-btn').forEach(b=>{b.classList.remove('active')});
-document.querySelector('.lang-btn').classList.add('active');
+// GSAP SCROLL TRIGGER SETUP
+gsap.registerPlugin(ScrollTrigger);
 
-// ─── PARTICLES ───
-const pContainer=document.getElementById('particles');
-for(let i=0;i<22;i++){
-  const p=document.createElement('div');
-  p.className='particle';
-  const x=Math.random()*100;
-  const dur=6+Math.random()*10;
-  const delay=Math.random()*8;
-  const dx=(Math.random()-0.5)*120+'px';
-  p.style.cssText=`left:${x}%;--dx:${dx};animation-duration:${dur}s;animation-delay:${delay}s;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;opacity:${0.3+Math.random()*0.5}`;
-  pContainer.appendChild(p);
-}
+// CAMERA ZOOM & MATERIAL TRANSITION (Hero to Services)
+ScrollTrigger.create({
+  trigger: '#services',
+  start: 'top bottom', // When services section hits bottom of viewport
+  end: 'top top',      // When services section hits top of viewport
+  scrub: 1.5,          // Luxury smooth scrub effect (1.5 second delay/inertia)
+  onUpdate: (self) => {
+    const p = self.progress; // Scroll progress from 0 to 1 within this trigger's range
+    
+    // Cinematic zoom into mesh, exponential for more impact
+    camera.position.z = THREE.MathUtils.lerp(4.6, 2.0, p * p); 
 
-// ─── SCROLL REVEAL ───
-const observer=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
-},{threshold:0.12});
-document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+    // Trigger wireframe and particle canvas reveal at a specific scroll point
+    // Use `p > 0.7` as an example, meaning 70% through the scroll trigger range
+    if (p > 0.7 && !wireframeActive) {
+      wireframeActive = true;
+      // Smoothly transition material to rougher, less metallic for wireframe appearance
+      gsap.to(material, { roughness: 0.8, metalness: 0.25, duration: 0.8, ease: 'power2.out' });
+      material.wireframe = true;
+      document.getElementById('diag-canvas').classList.add('visible'); // Show particle canvas
+    } else if (p < 0.5 && wireframeActive) {
+      // If scrolling back up *before* wireframe fully triggered, revert state
+      wireframeActive = false;
+      gsap.to(material, { roughness: 0.03, metalness: 0.9, duration: 0.6, ease: 'power2.out' });
+      material.wireframe = false;
+      document.getElementById('diag-canvas').classList.remove('visible'); // Hide particle canvas
+    }
+  }
+});
 
-// ─── CARD GLOW (why cards) ───
-function cardGlow(card,e){
-  const r=card.getBoundingClientRect();
-  card.style.setProperty('--mx',(e.clientX-r.left)+'px');
-  card.style.setProperty('--my',(e.clientY-r.top)+'px');
-}
+// RE-ASSEMBLY TRANSITION (Services exit to Specialists entry)
+ScrollTrigger.create({
+  trigger: '#specialists',
+  start: 'top 80%', // When specialists section is 80% into view
+  onEnter: () => {
+    // Smoothly reset camera position back to initial hero state
+    gsap.to(camera.position, { z: 4.6, duration: 1.8, ease: 'power3.out' });
+    
+    // Revert material to solid, glossy nacre state
+    material.wireframe = false;
+    gsap.to(material, { roughness: 0.03, metalness: 0.9, duration: 1.2, ease: 'power3.out' });
+    
+    // Hide particle canvas as the 3D mesh re-forms
+    document.getElementById('diag-canvas').classList.remove('visible');
+  },
+  onLeaveBack: () => {
+    // If scrolling back up past specialists, revert to wireframe state (mirroring the entry animation)
+    wireframeActive = true;
+    material.wireframe = true;
+    document.getElementById('diag-canvas').classList.add('visible');
+    gsap.to(camera.position, { z: 2.0, duration: 1.8, ease: 'power3.out' }); // Zoom back in
+  }
+});
 
-// ─── SERVICE CARD GLOW ───
-function serviceGlow(card,e){
-  const r=card.getBoundingClientRect();
-  const glow=card.querySelector('.service-card-glow');
-  if(glow){
-    glow.style.left=(e.clientX-r.left)+'px';
-    glow.style.top=(e.clientY-r.top)+'px';
+// KINETIC BENTO FLOW ANIMATION
+ScrollTrigger.create({
+  trigger: '#bento-wrapper',
+  start: 'top 30%', // Start animating when the wrapper is ~30% into view
+  end: 'bottom -20%', // End animation when the wrapper is fully out of view below
+  scrub: 1.2, // Smooth scrubbing effect matching Section scroll
+  onUpdate: (self) => {
+    const p = self.progress;
+    // Animate the bento grid container diagonally UP and RIGHT
+    // Values are tuned to approximate a 45-degree vector in screen space
+    const targetX = p * window.innerWidth * 1.0; // Max slide to the right
+    const targetY = p * -window.innerHeight * 0.9; // Max slide upwards
+
+    gsap.to('#bento-grid', {
+      x: targetX,
+      y: targetY,
+      opacity: p < 0.9 ? 1 : Math.max(0, 1 - (p - 0.9) * 10), // Fade out smoothly as it exits
+      duration: 0.3, // Short duration for smooth updates
+      ease: 'none'   // Linear interpolation for scrubbing
+    });
+  }
+});
+
+// ======================================================
+// DIAGONAL PARTICLE / LINES CANVAS
+// ======================================================
+const diagCanvas = document.getElementById('diag-canvas');
+const dCtx = diagCanvas.getContext('2d');
+diagCanvas.width = window.innerWidth;
+diagCanvas.height = window.innerHeight;
+
+const PARTICLE_COUNT = 2500; // Increased particle count for density
+const particles = [];
+const MAX_CONNECT_DISTANCE = 90; // Distance for shimmering connection lines
+const MAX_TRAIL_LENGTH = 25; // Longer trails for data pulse effect
+
+function createParticles() {
+  particles.length = 0; // Clear existing particles
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (1.8 + Math.random() * 3.0), // Faster particles for diagonal movement
+      vy: -(1.8 + Math.random() * 3.0), // Moving upwards (negative Y)
+      size: 0.6 + Math.random() * 1.4,
+      alpha: 0.15 + Math.random() * 0.6,
+      // Color based on type: warmer rose or cooler nacre/gold
+      color: Math.random() > 0.4 ? 'rgba(244,167,185,' : 'rgba(225,196,168,', // Rose or Gold tint
+      trail: [],
+      trailLength: Math.floor(Math.random() * MAX_TRAIL_LENGTH)
+    });
   }
 }
+createParticles();
 
-// ─── PARALLAX HERO GRID ───
-window.addEventListener('scroll',()=>{
-  const y=window.scrollY;
-  const grid=document.querySelector('.hero-grid');
-  if(grid) grid.style.transform=`translateY(${y*.3}px)`;
-  const heroBg=document.querySelector('.hero-bg');
-  if(heroBg) heroBg.style.transform=`translateY(${y*.15}px)`;
-});
+// Data pulse strings along diagonals
+const dataPulses = [
+  { text: 'POWDER BROWS', x: 50, y: window.innerHeight * 0.8, progress: 0, speed: 2.2, color: 'rgba(244,167,185,' },
+  { text: 'LASH LAMINATION', x: 200, y: window.innerHeight * 0.9, progress: 0, speed: 2.5, color: 'rgba(225,196,168,' },
+  { text: 'GLOW SKIN', x: 380, y: window.innerHeight * 0.75, progress: 0, speed: 2.0, color: 'rgba(255,255,238,' },
+  { text: 'STAY BEAUTY PRAGUE', x: 100, y: window.innerHeight, progress: 0, speed: 2.8, color: 'rgba(244,167,185,' },
+  { text: 'MICROBLADING', x: 550, y: window.innerHeight * 0.85, progress: 0, speed: 2.3, color: 'rgba(225,196,168,' },
+  { text: 'BROW HENNA', x: 720, y: window.innerHeight * 0.95, progress: 0, speed: 2.6, color: 'rgba(255,255,238,' },
+];
 
-// ─── SMOOTH SCROLL ───
-document.querySelectorAll('a[href^="#"]').forEach(a=>{
-  a.addEventListener('click',e=>{
-    const target=document.querySelector(a.getAttribute('href'));
-    if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth'});}
+function animateParticles() {
+  // Only render if the canvas is visible (opacity > 0)
+  if (parseFloat(diagCanvas.style.opacity || 0) < 0.05) {
+    requestAnimationFrame(animateParticles);
+    return;
+  }
+
+  dCtx.clearRect(0, 0, diagCanvas.width, diagCanvas.height);
+
+  // Draw subtle diagonal grid lines (warm rose shimmer)
+  dCtx.save();
+  dCtx.strokeStyle = 'rgba(244,167,185,0.03)'; // Very subtle rose lines
+  dCtx.lineWidth = 1;
+  const step = 50; // Smaller step for denser lines
+  for (let x = -diagCanvas.height; x < diagCanvas.width + diagCanvas.height; x += step) {
+    dCtx.beginPath();
+    dCtx.moveTo(x, diagCanvas.height);
+    dCtx.lineTo(x + diagCanvas.height, 0);
+    dCtx.stroke();
+  }
+  dCtx.restore();
+
+  const currentAlpha = parseFloat(diagCanvas.style.opacity || 0); // Get current alpha of the canvas layer
+  if (currentAlpha < 0.1) { // If very faint, skip drawing detailed elements
+    requestAnimationFrame(animateParticles);
+    return;
+  }
+
+  // Update & draw particles with trails
+  particles.forEach(p => {
+    p.trail.push({ x: p.x, y: p.y });
+    // Trim trail if it exceeds max length
+    while (p.trail.length > p.trailLength) p.trail.shift();
+
+    // Update position based on velocity
+    p.x += p.vx;
+    p.y += p.vy;
+
+    // Wrap particles around the screen for continuous effect
+    if (p.x > diagCanvas.width + p.size * 2 ) p.x = -p.size * 2;
+    if (p.y < -p.size * 2) p.y = diagCanvas.height + p.size * 2;
+
+    // Draw trail
+    if (p.trail.length > 1) {
+      for (let i = 1; i < p.trail.length; i++) {
+        const trailAlpha = (i / p.trail.length) * p.alpha * 0.5 * currentAlpha; // Trail fades more as canvas fades
+        dCtx.beginPath();
+        dCtx.strokeStyle = p.color.replace(',', `, ${trailAlpha})`); // Append alpha
+        dCtx.lineWidth = p.size * (i / p.trail.length) * (0.6 + 0.4 * currentAlpha); // Thicker trails when canvas is visible
+        dCtx.moveTo(p.trail[i - 1].x, p.trail[i - 1].y);
+        dCtx.lineTo(p.trail[i].x, p.trail[i].y);
+        dCtx.stroke();
+      }
+    }
+
+    // Draw particle dot
+    dCtx.beginPath();
+    dCtx.arc(p.x, p.y, p.size * (0.8 + 0.2 * currentAlpha), 0, Math.PI * 2); // Particle size scales with canvas alpha
+    dCtx.fillStyle = p.color.replace(',', `, ${p.alpha * currentAlpha})`);
+    dCtx.shadowBlur = 6 * currentAlpha; // Shadow intensity scales
+    dCtx.shadowColor = p.color.replace(',', ', 0.7)'); // Shadow color with alpha
+
+    dCtx.fill();
+    dCtx.shadowBlur = 0; // Reset shadow
+  });
+
+  // Draw connecting lines between close particles (shimmer effect)
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < MAX_CONNECT_DISTANCE) {
+        const alpha = (1 - dist / MAX_CONNECT_DISTANCE) * 0.1 * currentAlpha; // Line intensity scales with canvas alpha
+        dCtx.beginPath();
+        dCtx.strokeStyle = `rgba(244,167,185,${ alpha * 0.7})`; // Rose-tinted connecting lines
+        dCtx.lineWidth = 0.5 * (0.7 + 0.3 * currentAlpha); // Line width scales
+        dCtx.moveTo(particles[i].x, particles[i].y);
+        dCtx.lineTo(particles[j].x, particles[j].y);
+        dCtx.stroke();
+      }
+    }
+  }
+
+  // Animate data pulses along their diagonal paths
+  dataPulses.forEach(pulse => {
+    pulse.progress += pulse.speed;
+    const px = pulse.x + pulse.progress;
+    const py = pulse.y - pulse.progress;
+
+    // Reset pulse position if it goes too far off screen to loop
+    if (px > diagCanvas.width + 200 || py < -50) {
+      pulse.progress = 0; // Reset progress to loop
+      pulse.x = 50 + Math.random() * 200; // Randomize starting X slightly for variation
+      pulse.y = diagCanvas.height * (0.75 + Math.random() * 0.2); // Randomize Y within a range
+      // Adjust colors slightly for variety if needed, or keep consistent
+      pulse.color = Math.random() > 0.5 ? 'rgba(244,167,185,' : 'rgba(225,196,168,';
+    }
+    
+    dCtx.save();
+    dCtx.font = '600 9px monospace'; // Bold font for visibility
+    dCtx.letterSpacing = '4px';
+    dCtx.fillStyle = pulse.color.replace(',', `, ${0.5 * currentAlpha})`); // Pulse color with alpha scaling
+    dCtx.shadowBlur = 8 * currentAlpha;
+    dCtx.shadowColor = pulse.color.replace(',', ', 0.8)');
+
+    // Draw the text slightly offset for a pulsing glow effect
+    dCtx.fillText(pulse.text, px, py);
+    dCtx.fillText(pulse.text, px + 1, py + 1); 
+    
+    dCtx.restore();
+  });
+
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ======================================================
+// ANIMATION LOOP (THREE.JS Renderer)
+// ======================================================
+const clock = new THREE.Clock();
+let lightAngle = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const elapsed = clock.getElapsedTime();
+  lightAngle += 0.008; // Rotation speed for helper lights
+
+  // Smooth mouse tracking with heavy dampening for hero state
+  targetRotY = mouseX * 0.6;  // Influence of mouse X on rotation Y
+  targetRotX = mouseY * -0.4; // Influence of mouse Y on rotation X
+  currentRotY = THREE.MathUtils.lerp(currentRotY, targetRotY, 0.05); // Heavy dampening factor
+  currentRotX = THREE.MathUtils.lerp(currentRotX, targetRotX, 0.05);
+
+  // Continuous slow auto-rotation + mouse influence for the knot
+  mesh.rotation.x = currentRotX + elapsed * 0.08;      // Combine mouse Y with auto-rotation
+  mesh.rotation.y = currentRotY + elapsed * 0.12;    // Combine mouse X with auto-rotation
+  mesh.rotation.z = elapsed * 0.04;                  // Z-axis rotation for subtle movement
+
+  // Animate helper lights for dynamic reflections
+  pointLight1.position.x = Math.sin(lightAngle) * 4;
+  pointLight1.position.z = Math.cos(lightAngle) * 4;
+  pointLight2.position.x = Math.cos(lightAngle * 1.3) * -3.5;
+  pointLight2.position.y = Math.sin(lightAngle * 0.7) * 3;
+
+  // Subtle knot scale breathe effect
+  const breathe = 1 + Math.sin(elapsed * 0.9) * 0.015; // Reduced breathing intensity for elegance
+  mesh.scale.setScalar(breathe);
+
+  renderer.render(scene, camera); // Render the scene
+}
+animate();
+
+// ======================================================
+// HERO ENTRANCE ANIMATION
+// ======================================================
+function triggerHeroEntrance() {
+  gsap.to('#hero-eyebrow', { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', delay: 0.2 });
+  gsap.to('#hero-title', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: 0.5 });
+  gsap.to('#hero-subtitle', { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', delay: 0.9 });
+  gsap.to('#hero-cta', { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', delay: 1.2 });
+}
+
+// ======================================================
+// BENTO CARD TILT EFFECT (Pure JS with GSAP for smooth transition)
+// ======================================================
+document.querySelectorAll('[data-tilt]').forEach(card => {
+  const config = { perspective: 800, speed: 6, ease: 'power2.out' }; // Tweaked for smooth effect
+
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    // Calculate tilt angles based on mouse position relative to card center
+    const dx = (e.clientX - cx) / (rect.width / 2); // -1 to 1
+    const dy = (e.clientY - cy) / (rect.height / 2); // -1 to 1
+    
+    // Use GSAP to animate the transform for smoother transition
+    gsap.to(card, {
+      x: dx * config.speed * 1.5, // Slight translation for emphasis
+      y: dy * config.speed * 1.5,
+      rotateX: -dy * config.speed * 3,  // Tilt intensity
+      rotateY: dx * config.speed * 3,
+      scale: 1.05, // Slight zoom on hover
+      ease: config.ease,
+      duration: 0.5 // Responsive transitions
+    });
+    card.style.boxShadow = `0px ${dy * -10}px ${dx * 15}px rgba(0,0,0,0.2), 0 0 40px rgba(255,182,193,0.1)`; // Add depth shadow
+  });
+
+  card.addEventListener('mouseleave', () => {
+    // Reset to original state on mouse leave with GSAP
+    gsap.to(card, {
+      x: 0,
+      y: 0,
+      rotateX: 0,
+      rotateY: 0,
+      scale: 1,
+      ease: config.ease,
+      duration: 0.8 // Longer duration for smooth reset
+    });
+    card.style.boxShadow = ''; // Remove shadow
   });
 });
+
+// ======================================================
+// INTERSECTION OBSERVER — REVEAL ON SCROLL ANIMATION
+// ======================================================
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // Once revealed, stop observing to prevent re-animation
+      revealObserver.unobserve(entry.target); 
+    }
+  });
+}, { threshold: 0.15 }); // Trigger when 15% of the element is visible
+
+// Apply observer to all elements with class 'reveal-up'
+document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
+
+// ======================================================
+// WINDOW RESIZE HANDLER
+// ======================================================
+window.addEventListener('resize', () => {
+  // Update camera aspect ratio and projection matrix for Three.js
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  
+  // Update renderer size
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  
+  // Update particle canvas dimensions
+  diagCanvas.width = window.innerWidth;
+  diagCanvas.height = window.innerHeight;
+  
+  // Recreate particles to ensure they are positioned correctly within new dimensions
+  createParticles(); 
+
+  // Adjust data pulse starting Y positions for responsiveness
+  dataPulses.forEach((p, i) => {
+    // Re-calculate initial Y based on screen height, maintaining relative positioning
+    p.y = window.innerHeight * (0.75 + i * 0.035); 
+  });
+
+  // Re-apply language settings if needed for text formatting on resize
+  setLang(currentLang);
+});
+
+// ======================================================
+// NAVBAR SCROLL BEHAVIOUR
+// ======================================================
+window.addEventListener('scroll', () => {
+  const navbar = document.getElementById('navbar');
+  if (window.scrollY > 60) { // Threshold for background change
+    navbar.style.background = 'rgba(10,10,15,0.88)'; // Darker, more opaque
+    navbar.style.borderBottomColor = 'rgba(44,44,52,0.75)'; // Slightly stronger border
+  } else {
+    navbar.style.background = 'rgba(10,10,15,0.6)'; // Original semi-transparent (slightly adjusted for theme)
+    navbar.style.borderBottomColor = 'rgba(44,44,52,0.7)'; // Original border
+  }
+});
+
+// ======================================================
+// SMOOTH SCROLL FOR ANCHOR LINKS
+// ======================================================
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const targetSelector = this.getAttribute('href');
+    // Ensure targetSelector is not just '#' or empty
+    if (targetSelector === '#' || targetSelector === '') return;
+    
+    const target = document.querySelector(targetSelector);
+    if (target) {
+      // Use GSAP's scroller for smooth scrolling, integrated with ScrollTrigger
+      gsap.to(window, {
+        scrollTo: {
+          y: target,
+          autoKill: true // Stop scrolling if user interacts
+        },
+        duration: 1.2, // Duration of the scroll animation
+        ease: "power3.out" // Easing for a smooth deceleration
+      });
+    }
+  });
+});
+
 </script>
 </body>
 </html>
+
